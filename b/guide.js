@@ -10,7 +10,6 @@ $('about-photo').innerHTML = img('market', '沼津港の通り');
 $('wings').innerHTML = facility.wings.map((w) => `<li><h3>${esc(w.name)}</h3><p>${esc(w.text)}</p></li>`).join('');
 
 $('hours-note').textContent = facility.hoursNote;
-// 정기 휴일을 아는 점포가 하나도 없으면 같은 안내문만 반복되므로 그 칸을 뺀다(위의 안내문이 대신한다)
 const showClosed = shops.some((s) => !s.paused && !s.closedNote);
 $('hours').innerHTML = `<table class="hours-tbl">
   <caption class="vh">店舗ごとの営業時間と電話番号</caption>

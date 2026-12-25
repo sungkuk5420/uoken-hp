@@ -23,7 +23,6 @@ const FIELDS = [
 ];
 const val = (id) => $(`#${id}`).value.trim();
 
-// 오류는 칸 바로 아래 글로 보이고, 화면 읽기 프로그램에도 그 칸의 설명으로 읽힌다
 function mark(f) {
   const el = $(`#${f.id}`);
   const err = $(`#${f.id}-err`);
@@ -43,7 +42,6 @@ function mark(f) {
 
 let tried = false;
 form.addEventListener('input', (e) => { if (!tried) return; const f = FIELDS.find((x) => x.id === e.target.id); if (f) mark(f); });
-// 틀린 칸을 다 고치면 위의 오류 요약도 지운다
 form.addEventListener('input', () => { if (!form.querySelector('[aria-invalid="true"]')) $('#err-sum').hidden = true; });
 form.addEventListener('change', (e) => { if (!tried) return; const f = FIELDS.find((x) => x.id === e.target.id); if (f) mark(f); });
 
@@ -83,7 +81,6 @@ $('#edit').addEventListener('click', () => {
   step(0);
   $('#topic').focus();
 });
-// 실제로는 보내지 않는다. 완료 화면에 그 사실을 적는다
 $('#send').addEventListener('click', () => {
   $('#confirm').hidden = true;
   $('#done').hidden = false;

@@ -1,14 +1,9 @@
-// 게재 내용의 원본. 고객 회신(2026-12, 確認事項・別紙1 テナント調査一覧・別紙2 店舗配置図)을 옮겨 적었다.
-// 회신에 없는 것은 지어내지 않고 "確認中" 으로 적는다. 점포 소개문은 점포 확인 전의 임시 문장이다.
-// 영업시간·휴일은 여기 한 곳에만 적는다(여러 페이지에 따로 적으면 서로 어긋난다).
 
 export const facility = {
   name: '潮さい市場',
-  // 읽는 법과 영문 표기는 회신에 없다. 확인되면 바꾼다
   nameEn: 'SHIOSAI ICHIBA',
   area: '静岡県沼津市・沼津港',
   zip: '410-0845',
-  // 건물 주소는 123, 別紙1 의 점포 주소는 124 로 적혀 있다. 확인이 필요하다
   address: '静岡県沼津市千本港町123',
   mapUrl: 'https://maps.app.goo.gl/RbGWXd235J9ZKRWa7',
   tel: '0545-30-8716',
@@ -23,7 +18,6 @@ export const facility = {
     '潮さい市場は、沼津港(沼津市千本港町)にある商業施設です。西館と本館の2つの建物に、海鮮丼、食堂、プリンとジェラート、壺焼き芋の店などが集まっています。',
     '港を歩く途中に、食べて、ひと休みして。お目当ての店の場所と営業時間を、このホームページで確かめてからお越しください。',
   ],
-  // 建物は2つ
   wings: [
     { id: 'west', name: '西館', text: '中庭をかこむ2階建て。1階に海鮮丼、食堂、プリンとジェラートの店があります。' },
     { id: 'main', name: '本館', text: '西館のとなりの建物。壺焼き芋の店と、ふれあい施設「ふわふわ」があります。' },
@@ -34,7 +28,6 @@ export const facility = {
   ],
   parking: '専用の駐車場はありません。近くの有料立体駐車場、無料駐車場をご利用ください。',
   access: [
-    // 시간은 누마즈항까지의 어림값이다(회신에 없다). 건물까지의 시간이 확인되면 바꾼다
     { by: 'お車', text: '東名高速道路 沼津ICから沼津港まで約25分(目安)', note: '休日の昼どきは港周辺の道路が混み合います。時間に余裕をもってお越しください。' },
     { by: 'バス', text: 'JR沼津駅 南口から沼津港まで約15分(目安)', note: '「沼津港」方面行きのバスをご利用ください。のりばと時刻は確認中です。' },
     { by: 'タクシー', text: 'JR沼津駅 南口から沼津港まで約10分(目安)', note: '' },
@@ -58,7 +51,6 @@ export const faq = [
   { q: 'トイレはどこにありますか。', a: '各店舗の中にあります。' },
 ];
 
-// 출점 안내. 조건(면적·임대료)의 공개는 회신에서 "保留" 이라 적지 않는다
 export const tenant = {
   lead: '沼津港の潮さい市場で、お店をひらきませんか。',
   pending: '募集の条件(面積・賃料など)は調整中です。くわしくはお問い合わせください。',
@@ -70,23 +62,14 @@ export const tenant = {
     { wing: 'west', floor: 2, name: '201号', area: null, use: null, status: '空き区画' },
     { wing: 'west', floor: 2, name: '202号', area: null, use: null, status: '空き区画' },
   ],
-  // 입점 점포에 제공할 것과 출점 절차는 회신에 없다(確認事項 15 保留, 16 무응답). 비어 있으면 화면에서 그 절을 숨긴다
   support: [],
   steps: [],
 };
 
-// 문의 폼의 종류
 export const contactTopics = ['施設・店舗について', '出店のご相談', '取材・撮影について', 'その他'];
 
 export const categories = ['食事', 'スイーツ', '体験'];
 
-// wing: 'west'(西館) | 'main'(本館), unit: 호수·구획 이름(없으면 null)
-// open·close 는 'HH:MM' 두 자리씩(9시는 '09:00'). 형식은 data.test.js 가 검사한다.
-// paused: true 는 휴업 중(시간 없음). closedWeekdays 는 0=日 … 6=土.
-// 정기 휴일은 회신에 없다. closedNote 가 있으면 "無休" 대신 그 글을 보여 준다.
-// photo 는 photos/ 의 파일 이름(이미지 사진이고 그 점포의 사진이 아니다). 없으면 null.
-// seats·pay·menu 는 회신에 없어 비워 둔다. 비어 있으면 화면에서 그 칸을 숨긴다.
-// shortcut: 자정을 넘기는 영업(예 17:00〜02:00)은 판정하지 못한다, 그런 점포가 확인되면 hours.js 를 고친다.
 const HOLIDAY = '定休日は店舗にご確認ください';
 const blank = { lastOrder: null, closedWeekdays: [], closedDates: [], closedNote: HOLIDAY, seats: null, pay: [], menu: [], tags: [] };
 export const shops = [
@@ -148,12 +131,7 @@ export const shops = [
   },
 ];
 
-// 평면 배치(別紙2 店舗配置図 를 보고 옮긴 어림 치수, 단위 m). 원점은 각 건물의 북서쪽 모서리, x 는 동쪽, y 는 남쪽.
-// kind: 'shop'(shop 에 점포 id) | 'vacant'(빈 구획) | 'staff'(관계자 구역, 손님이 들어가지 않는다) | 'court'(중정·테라스) | 'stairs'
-// part: true 는 ㄱ자 구획의 나머지 조각이다. 바로 앞의 같은 구획(같은 label·shop)에 붙여 한 칸으로 보이게 그리고, 이름·번호는 다시 쓰지 않는다.
-// 점포가 있는 층(1·2층)만 싣는다.
 export const plan = {
-  // 서쪽에 西館, 그 동쪽에 本館 이 나란히 있다
   wings: {
     west: { w: 24.6, d: 22, offsetX: 0 },
     main: { w: 18.3, d: 18.3, offsetX: 27 },
@@ -180,8 +158,6 @@ export const plan = {
   ],
 };
 
-// 새 것이 위로 오게 적는다(맨 위 한 건이 첫 화면에 나온다). tag 는 newsTags 중 하나.
-// 아직 실제 소식이 없어 전부 샘플이다.
 export const newsTags = ['お知らせ', 'イベント', '営業案内'];
 export const news = [
   {

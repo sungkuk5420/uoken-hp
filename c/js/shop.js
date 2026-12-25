@@ -8,7 +8,6 @@ chrome();
 const s = findShop(param('id') ?? '');
 const root = $('#shop');
 const site = facility.name;
-// 公式サイト 링크의 글자. Instagram 주소면 「Instagram」
 const urlLabel = (u) => (/instagram\.com/i.test(u) ? 'Instagram' : '公式サイト');
 
 if (!s) {
@@ -18,7 +17,6 @@ if (!s) {
     <p><a class="btn btn-p" href="shops.html">ショップ一覧へ</a></p>`;
 } else {
   document.title = `${s.name}｜${site}`;
-  // 값이 없는 칸은 줄째 뺀다
   const info = [
     ['場所', esc(placeText(s))],
     ['営業時間', `<span class="num">${esc(hoursText(s))}</span>${s.lastOrder ? `<small>ラストオーダー ${esc(s.lastOrder)}</small>` : ''}`],
@@ -73,7 +71,6 @@ if (!s) {
     <ul class="slist slist-wide" id="same"></ul>
   </section>`;
 
-  // 영업 상태가 바뀌는 부분만 다시 그린다(누르던 버튼의 포커스를 지키기 위해)
   const renderLive = () => {
     const d = now();
     const t = tone(s, d);

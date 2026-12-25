@@ -1,10 +1,8 @@
-// 시안 C 공통: 머리말·아래 메뉴·꼬리말, 아이콘, 점포 줄, 작은 도구
 import { facility, plan, shops } from '../../data.js';
 import { esc, live, photo, wingName } from '../../shared.js';
 
 export const $ = (sel, root = document) => root.querySelector(sel);
 
-// 데모 확인용: ?at=2026-12-22T06:30 이면 그 일본 시각으로 그린다(이른 아침·밤 화면을 보여 주기 위해)
 export function now() {
   const at = new URLSearchParams(location.search).get('at');
   if (at && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(at)) {
@@ -18,26 +16,20 @@ export const jstMinutes = (d) => { const j = new Date(d.getTime() + 9 * 3600e3);
 export const toMin = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 export const hm = (min) => `${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')}`;
 export const floorsUp = () => facility.floors.map((f) => f.floor).sort((a, b) => a - b);
-// 건물 순서(西館 → 本館) 다음 data.js 의 순서
 const WING_ORDER = facility.wings.map((w) => w.id);
 export const byFloor = (list) => [...list].sort((a, b) => WING_ORDER.indexOf(a.wing) - WING_ORDER.indexOf(b.wing) || a.floor - b.floor || shops.indexOf(a) - shops.indexOf(b));
-// 점포가 걸친 층. 두 층에 걸친 점포(ふわふわ)가 있어 평면 배치에서 읽는다
 export const floorsOf = (s) => {
   const fs = [...new Set(plan.units.filter((u) => u.shop === s.id).map((u) => u.floor))].sort((a, b) => a - b);
   return fs.length ? fs : [s.floor];
 };
-// 그 층에 자리가 있는 점포
 export const shopsOnFloor = (f, wing) => byFloor(shops.filter((s) => floorsOf(s).includes(f) && (!wing || s.wing === wing)));
 
-// 낱말로 나눈다. 한 글자짜리 조각(「壺/い/も/と」)은 앞에 붙인다. 못 나누는 브라우저에서는 글자로
 const seg = Intl.Segmenter ? new Intl.Segmenter('ja', { granularity: 'word' }) : null;
 export const words = (t) => (seg ? [...seg.segment(t)].reduce((out, { segment: w }) => {
   if (out.length && /^\p{L}$/u.test(w)) out[out.length - 1] += w; else out.push(w);
   return out;
 }, []) : [...t]);
-// 점포 이름: 좁은 칸에서 「工/房」처럼 낱말 가운데가 갈라지지 않게 한다. 빈칸이 있는 이름은 빈칸에서만 나눈다
 export const nameHtml = (t) => `<span class="nm">${t.includes(' ') ? esc(t) : words(t).map(esc).join('<wbr>')}</span>`;
-// 「約15分(目安)」「M-NEXT」가 두 줄로 갈라지지 않게 묶는다
 export const keepHtml = (t) => esc(t).replace(/約\d+分(?:\(目安\))?|[A-Z]+-[A-Z]+/g, (m) => `<span class="keep">${m}</span>`);
 
 const P = {
@@ -56,20 +48,16 @@ const P = {
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>',
 };
 export const icon = (name) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${P[name] ?? P.info}</svg>`;
-// 설비 이름 → 아이콘. 모르는 이름은 안내 아이콘
 export const serviceIcon = (name) => ({ トイレ: 'toilet', エレベーター: 'elevator', 車いす対応: 'wheelchair', おむつ交換台: 'baby', 喫煙場所: 'smoking', ペット同伴: 'pet' }[name] ?? 'info');
 
 export const floorBadge = (n, size = '') => `<span class="fl${size ? ` fl-${size}` : ''}">${esc(n)}F</span>`;
-// 건물 이름 + 층 표지. 예 「西館 1F」, 두 층이면 「本館 1F 2F」
 export const placeBadge = (s, size = 's') => `<span class="pl"><span class="pl-w">${esc(wingName(s.wing))}</span>${floorsOf(s).map((f) => floorBadge(f, size)).join('')}</span>`;
 
-// 점포 사진. 사진이 없거나 못 불러오면 점포 이름·분류를 쓴 면이 보인다(사진은 이미지 사진이다)
 export function pic(s, cls = '', { w = 400, h = 300, lazy = true, alt = '' } = {}) {
   const src = photo(s.photo);
   return `<span class="pic${cls ? ` ${cls}` : ''}" data-cat="${esc(s.category)}"><span class="pic-nm" aria-hidden="true">${esc(s.name)}</span>${src ? `<img src="${esc(src)}" alt="${esc(alt)}" width="${w}" height="${h}"${lazy ? ' loading="lazy"' : ' fetchpriority="high"'} decoding="async">` : ''}</span>`;
 }
 
-// 임시 휴업만 주의 색. 정기 휴일·영업 전후는 회색
 export function tone(s, d) {
   const { status, label } = live(s, d);
   return status === 'open' ? 'open' : label === '本日臨時休業' ? 'warn' : 'off';
@@ -79,9 +67,7 @@ export function statusHtml(s, d) {
   return `<span class="st st-${tone(s, d)}"><span class="st-dot" aria-hidden="true"></span><span>${esc(label)}</span></span>`;
 }
 
-// 行きたい店: 저장이 막힌 브라우저에서도 이 페이지 안에서는 동작하도록 메모리에 같이 둔다
 const FAV = 'uoken-c-fav';
-// 평소에는 매번 저장소에서 읽는다(다른 페이지에서 바꾼 뒤 뒤로 가기로 돌아와도 맞게)
 let favMem = [];
 let memOnly = false;
 export function favs() {
@@ -98,7 +84,6 @@ export function toggleFav(id) {
   try { localStorage.setItem(FAV, JSON.stringify(favMem)); return true; } catch { memOnly = true; return false; }
 }
 
-// 검색: 전각·반각과 가타카나·히라가나 차이를 무시한다
 const norm = (v) => String(v).normalize('NFKC').toLowerCase().replace(/[\u30a1-\u30f6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
 export function matchQuery(s, q) {
   const words = norm(q).split(/\s+/).filter(Boolean);
@@ -118,9 +103,7 @@ export function shopRow(s, d, { lead = false, sel = false } = {}) {
   </a></li>`;
 }
 
-// 복사: http 로 열린 스마트폰에서는 clipboard API 가 없어 예전 방식으로 한 번 더 시도한다
 export async function copyText(text) {
-  // 권한 확인에서 응답 없이 멈추는 브라우저가 있어 1.5초까지만 기다린다
   const wait = new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 1500));
   try { await Promise.race([navigator.clipboard.writeText(text), wait]); return true; } catch { /* 아래로 */ }
   const ta = document.createElement('textarea');
@@ -135,7 +118,6 @@ export async function copyText(text) {
   return ok;
 }
 
-// 아래에서 올라오는 창(dialog). 닫히면 연 버튼으로 포커스를 돌려준다
 export function setupSheet(dlg) {
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
   dlg.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) dlg.close(); });
@@ -146,7 +128,6 @@ export function openSheet(dlg, opener = document.activeElement) {
   dlg.addEventListener('close', () => opener?.focus?.(), { once: true });
 }
 
-// 탭: 좌우 화살표·Home·End 로 옮긴다
 export function setupTabs(list, select) {
   const tabs = [...list.querySelectorAll('[role="tab"]')];
   list.addEventListener('click', (e) => { const t = e.target.closest('[role="tab"]'); if (t) select(tabs.indexOf(t)); });
@@ -179,7 +160,6 @@ const here = () => location.pathname.split('/').pop() || 'index.html';
 const cur = (file, subs = []) => (here() === file ? ' aria-current="page"' : subs.includes(here()) ? ' aria-current="true"' : '');
 const link = ([file, label, subs]) => `<li><a href="${file}"${cur(file, subs)}>${label}</a></li>`;
 
-// 사진을 못 불러오면 깨진 그림 표시 대신, 점포 사진은 자리 표시(.pic)를 드러내고 그 밖은 바탕색만 보이게 한다
 const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 document.addEventListener('error', (e) => {
   const img = e.target;
@@ -187,7 +167,6 @@ document.addEventListener('error', (e) => {
   if (img.parentElement?.classList.contains('pic')) img.remove(); else img.src = BLANK;
 }, true);
 
-// 공용 다국어 안내 페이지
 const LANGS = [['../en/', 'en', 'English'], ['../ko/', 'ko', '한국어'], ['../zh/', 'zh', '中文']];
 const langLinks = (cls) => `<nav class="${cls}" aria-label="Language"><ul>${LANGS.map(([href, code, label]) => `<li><a href="${href}" lang="${code}" hreflang="${code}">${label}</a></li>`).join('')}</ul></nav>`;
 

@@ -6,7 +6,6 @@ import { mountChrome, reveal, img, statusHtml, jstClock, everyMinute, vtName, pl
 mountChrome();
 const $ = (id) => document.getElementById(id);
 
-// 첫 화면: 제목은 쉼표 뒤에서 줄을 나눠 한 줄씩 올라오게 한다
 $('hero-area').textContent = facility.area;
 $('hero-title').innerHTML = facility.copy.split(/(?<=、)/).map((t, i) => `<span class="ln"><span style="--i:${i}">${esc(t)}</span></span>`).join('');
 $('hero-lead').textContent = facility.lead;
@@ -14,7 +13,6 @@ $('hero-lead').textContent = facility.lead;
 const clock = $('clock');
 const tickClock = () => { clock.textContent = jstClock(); };
 tickClock();
-// 초가 바뀌는 순간에 맞춰 돈다
 setTimeout(() => { tickClock(); setInterval(tickClock, 1000); }, 1000 - (Date.now() % 1000) + 10);
 
 function renderNow() {
@@ -26,13 +24,11 @@ function renderNow() {
   el.innerHTML = n
     ? `<span class="st-dot" aria-hidden="true"></span>いま <b>${n}</b>店舗が営業中`
     : '<span class="st-dot" aria-hidden="true"></span>ただいま営業中の店舗はありません';
-  // 영업 중인 점포가 없을 때 빈 목록으로 보내지 않는다
   const go = $('now-go');
   go.href = n ? 'shops.html?open=1' : 'shops.html';
   go.textContent = n ? '営業中の店舗を見る' : 'すべての店舗を見る';
 }
 
-// 가장 새 공지 한 건
 const latest = news[0];
 $('notice').innerHTML = `<a href="article.html?id=${encodeURIComponent(latest.id)}">
   <span class="notice-label">お知らせ</span>
@@ -42,8 +38,6 @@ $('notice').innerHTML = `<a href="article.html?id=${encodeURIComponent(latest.id
 $('about-text').innerHTML = facility.about.map((p) => `<p>${esc(p)}</p>`).join('');
 $('about-photo').innerHTML = img('port', '沼津港の風景');
 
-// 館内 이야기: 西館 1階 → 本館 → 西館 2階(출점 모집) 순서로 건물 안을 걷듯이 보여 준다.
-// 장면마다 같은 자리에 평면도를 겹쳐 두어, 장면이 바뀌면 불이 켜진 건물만 옮겨 가는 것처럼 보인다.
 const wingText = (id) => facility.wings.find((w) => w.id === id).text;
 const shopsIn = (wing) => shops.filter((s) => s.wing === wing);
 const SCENES = [
@@ -70,7 +64,6 @@ $('story-scenes').innerHTML = SCENES.map((c, i) => `
   </article>`).join('');
 $('story-steps').innerHTML = SCENES.map((c) => `<div class="story-step" data-f="${c.f}"></div>`).join('');
 
-// 화면 가운데를 지나는 단계의 층을 보여 준다(스크롤 이벤트에서 위치를 읽지 않는다)
 const setFloor = (f) => {
   document.querySelectorAll('.story [data-f]').forEach((el) => el.classList.toggle('on', el.dataset.f === f));
 };
@@ -80,18 +73,13 @@ if ('IntersectionObserver' in window) {
   }, { rootMargin: '-50% 0px -50% 0px' });
   document.querySelectorAll('.story-step').forEach((el) => stepIo.observe(el));
 }
-// 키보드로 다른 장면의 링크에 들어오면 그 장면을 보여 준다
 $('story-scenes').addEventListener('focusin', (e) => {
   const art = e.target.closest('.story-floor');
-  // 이미 보이는 층이면(마우스로 누른 경우 등) 스크롤을 움직이지 않는다
   if (!art || art.classList.contains('on')) return;
   setFloor(art.dataset.f);
-  // 스크롤 위치도 그 층의 단계로 옮겨, 화면 가운데 선 기준의 층 판정과 어긋나지 않게 한다
-  // 브라우저도 포커스 직후에 스스로 스크롤하므로, 그 뒤(다음 프레임)에 옮긴다
   requestAnimationFrame(() => document.querySelector(`.story-step[data-f="${art.dataset.f}"]`).scrollIntoView({ block: 'center', behavior: 'instant' }));
 });
 
-// 하루 띠: 모든 점포의 영업시간을 한 눈금에 겹쳐 본다. 눈금은 가장 이른 개점 1시간 전부터 가장 늦은 폐점 1시간 뒤까지
 const timed = shops.filter((s) => !s.paused);
 const H0 = Math.floor(Math.min(...timed.map((s) => toMin(s.open))) / 60) - 1;
 const H1 = Math.ceil(Math.max(...timed.map((s) => toMin(s.close))) / 60) + 1;
@@ -113,7 +101,6 @@ function renderHours() {
 }
 $('hours-note').textContent = facility.hoursNote;
 
-// 점포 레일
 const rail = $('rail');
 rail.innerHTML = shops.map((s) => `
     <li><a class="card${s.paused ? ' is-paused' : ''}" href="shop.html?id=${encodeURIComponent(s.id)}" draggable="false">
@@ -124,13 +111,11 @@ rail.innerHTML = shops.map((s) => `
       <span data-st="${esc(s.id)}"></span>
     </a></li>`).join('') +
     '<li><a class="rail-end" href="shops.html"><b>すべての店舗</b><span class="go" aria-hidden="true">一覧へ</span></a></li>';
-// 영업 상태만 다시 그린다(레일 전체를 다시 그리면 넘긴 위치와 포커스가 흔들린다)
 function renderRail() {
   const now = new Date();
   shops.forEach((s) => { rail.querySelector(`[data-st="${CSS.escape(s.id)}"]`).innerHTML = statusHtml(s, now); });
 }
 
-// 처음·마지막 칸이 보이는지로 좌우 버튼을 켜고 끈다
 const [prevBtn, nextBtn] = document.querySelectorAll('.rail-ctrl button');
 let endIo;
 function watchEnds() {
@@ -150,7 +135,6 @@ const step = () => rail.children[1].offsetLeft - rail.children[0].offsetLeft;
 document.querySelectorAll('.rail-ctrl button').forEach((b) =>
   b.addEventListener('click', () => rail.scrollBy({ left: step() * Number(b.dataset.dir), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })));
 
-// 마우스로 끌어서 넘긴다(손가락은 브라우저의 기본 가로 스크롤에 맡긴다)
 let drag = null;
 let justDragged = false;
 rail.addEventListener('pointerdown', (e) => {
@@ -170,7 +154,6 @@ const endDrag = () => {
   if (!moved) return;
   justDragged = true;
   setTimeout(() => { justDragged = false; }, 0);
-  // 끌기를 끝낸 자리에서 가장 가까운 칸으로 맞춘다
   const left = rail.scrollLeft;
   rail.classList.remove('dragging');
   rail.scrollLeft = left;
@@ -179,7 +162,6 @@ const endDrag = () => {
 };
 rail.addEventListener('pointerup', endDrag);
 rail.addEventListener('pointercancel', endDrag);
-// 끌기 직후의 클릭이 링크로 넘어가지 않게 한다
 rail.addEventListener('click', (e) => { if (justDragged) e.preventDefault(); }, true);
 rail.addEventListener('keydown', (e) => {
   if (e.target !== rail) return;
@@ -200,7 +182,6 @@ reveal();
 const refresh = () => {
   renderNow();
   renderRail();
-  // 시간표를 다시 그리는 동안 포커스가 사라지지 않게 같은 점포로 되돌린다
   const href = $('hours').contains(document.activeElement) ? document.activeElement.getAttribute('href') : null;
   renderHours();
   if (href) $('hours').querySelector(`a[href="${CSS.escape(href)}"]`)?.focus({ preventScroll: true });

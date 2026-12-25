@@ -9,7 +9,6 @@ chrome();
 const FLOORS = floorsUp();
 const sel = findShop(param('shop') ?? '');
 const pf = Number(param('f'));
-// 점포가 지정되면 그 점포의 층을 연다(주소의 층과 어긋나도 점포가 우선)
 let cur = sel ? floorsOf(sel)[0] : FLOORS.includes(pf) ? pf : FLOORS[0];
 let selId = sel?.id ?? '';
 
@@ -34,7 +33,6 @@ const tabs = setupTabs($('#ftabs'), (i) => {
   render();
 });
 
-// 평면도만 그린다(화면 폭이 바뀌면 다시 부른다)
 let planW = 0;
 function drawPlan(d) {
   planW = $('#plan').clientWidth;
@@ -111,5 +109,4 @@ $('#fpanel').addEventListener('keydown', (e) => {
 
 render();
 addEventListener('resize', () => { if (!dlg.open && $('#plan').clientWidth !== planW) drawPlan(now()); });
-// 다시 그리면 포커스가 사라지므로, 창이 열려 있지 않을 때만 다시 그린다
 onDemoChange(() => { if (!dlg.open) render(); });

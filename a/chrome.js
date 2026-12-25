@@ -1,4 +1,3 @@
-// 모든 페이지에 같은 머리말·꼬리말·아래 메뉴를 그린다. 메뉴 항목은 여기 한 곳에만 적는다.
 import { facility } from '../data.js';
 import { esc } from '../shared.js';
 
@@ -6,9 +5,7 @@ const NAV = [
   ['shops.html', 'ショップ'], ['floor.html', 'フロアガイド'], ['news.html', 'お知らせ'], ['access.html', 'アクセス'],
   ['guide.html', '施設案内'], ['tenant.html', '出店のご案内'], ['contact.html', 'お問い合わせ'],
 ];
-// 외국어 안내 페이지(시안 공용)
 const LANGS = [['../en/', 'en', 'English'], ['../ko/', 'ko', '한국어'], ['../zh/', 'zh', '中文']];
-// 점포 상세와 공지 본문은 그 목록의 메뉴를 지금 위치로 본다
 const file = location.pathname.split('/').pop() || 'index.html';
 const here = { 'shop.html': 'shops.html', 'article.html': 'news.html' }[file] ?? file;
 const link = ([href, label]) => `<a href="${href}"${href === here ? ' aria-current="page"' : ''}>${label}</a>`;

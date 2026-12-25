@@ -1,5 +1,3 @@
-// 영어·한국어·중국어(간체) 안내 페이지. 세 시안이 함께 쓰는 한 장짜리 요약이다.
-// 값(주소·시간·전화)은 data.js 에서 읽고, 여기에는 번역문만 둔다. 번역은 원어민 검수 전의 초안이다.
 import { facility, shops } from './data.js';
 import { esc } from './shared.js';
 
@@ -77,7 +75,6 @@ const code = document.documentElement.dataset.lang;
 const t = T[code];
 document.title = t.title;
 
-// 해외에서 걸 수 있게 국제 전화 형식으로 잇는다(0545… → +81 545…)
 const telHref = (tel) => `tel:+81${tel.replace(/\D/g, '').slice(1)}`;
 const place = (s) => `${t.wing[s.wing]} ${s.floorNote ? t.floors12 : t.floor(s.floor)}`;
 const shopCard = (s) => `

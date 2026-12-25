@@ -1,4 +1,3 @@
-// 페이지마다 <body data-page="…"> 의 이름으로 아래 함수 하나가 돈다. 게재 내용은 전부 ../data.js 에서 온다.
 import './chrome.js';
 import { categories, contactTopics, facility, faq, news, newsTags, plan, shops, tenant } from '../data.js';
 import { weekHours } from '../hours.js';
@@ -8,9 +7,7 @@ import { onDemoChange } from '../demo-state.js';
 import { closedText, dateText, esc, findShop, hoursText, live, param, photo, placeText, todayText, weekdays, wingName, yen } from '../shared.js';
 
 const $ = (id) => document.getElementById(id);
-// [이름, 값, 작은 글] 줄. 값은 글자로 넣는다
 const rows = (pairs) => pairs.map(([k, v, note]) => `<dt>${esc(k)}</dt><dd>${esc(v)}${note ? `<small>${esc(note)}</small>` : ''}</dd>`).join('');
-// 값이 이미 HTML 인 줄(링크가 든 값)
 const htmlRows = (pairs) => pairs.map(([k, html]) => `<dt>${esc(k)}</dt><dd>${html}</dd>`).join('');
 const no = (i) => String(i + 1).padStart(2, '0');
 const mark = (s) => no(shops.indexOf(s));
@@ -19,14 +16,12 @@ const telLink = (t) => `<a class="link" href="tel:${esc(t.replaceAll('-', ''))}"
 const siteLink = (url) => `<a class="link" href="${esc(url)}" target="_blank" rel="noopener">${/instagram\.com/.test(url) ? 'Instagram' : '公式サイト'}</a>`;
 const PHOTO_NOTE = '写真はイメージです(実際の店舗・商品の写真ではありません)';
 
-// 점포 사진. 사진이 없거나 못 불러오면 점포 이름과 분류를 쓴 남색 면이 남는다
 const shopPhoto = (s, cls, alt = '') => `
   <figure class="photo ${cls}${s.photo ? '' : ' none'}">
     <span class="ph"><b>${esc(s.name)}</b>${esc(s.category)}　写真準備中</span>
     ${s.photo ? `<img src="${photo(s.photo)}" alt="${esc(alt)}" loading="lazy" onerror="this.parentNode.classList.add('none');this.remove()">` : ''}
   </figure>`;
 
-// 점포가 있는 층. ふわふわ 처럼 두 층에 걸친 점포가 있어 평면 배치에서 찾는다
 const floorsOf = (s) => [...new Set(plan.units.filter((u) => u.shop === s.id).map((u) => u.floor))];
 const onFloor = (f) => shops.filter((s) => floorsOf(s).includes(f));
 const floorNumbers = facility.floors.map((f) => f.floor); // 위층부터
@@ -52,9 +47,7 @@ const accessRows = () => htmlRows([
   ...facility.access.map((a) => [a.by, `${esc(a.text)}${a.note ? `<small>${esc(a.note)}</small>` : ''}`]),
   ['駐車場', esc(facility.parking)],
 ]);
-// numbered 가 false 면 점포 번호를 쓰지 않는다(번호 목록을 함께 두지 않는 곳)
 const building = (numbered = true, options = {}) => buildingSvg(plan, shops.map((s) => ({ ...s, mark: numbered ? mark(s) : '' })), categoryColors, { wingNames: Object.fromEntries(facility.wings.map((w) => [w.id, w.name])), ...options });
-// 그림 옆의 번호 목록. 층마다 점포와 빈 구획을 늘어놓는다
 const legend = () => floorNumbers.map((f) => {
   const vacant = plan.units.filter((u) => u.floor === f && u.kind === 'vacant' && !u.part);
   return `
@@ -63,13 +56,11 @@ const legend = () => floorNumbers.map((f) => {
       ${vacant.map((u) => `<li><a class="vacant" href="tenant.html"><i aria-hidden="true">―</i>${esc(u.label)} 空き区画<small>${esc(wingName(u.wing))}　出店者募集中</small></a></li>`).join('')}
     </ul></div>`;
 }).join('');
-// 밑줄 탭 한 줄. 값이 '' 인 첫 칸이 "전부"다
 const tabs = (el, items, current, onPick) => {
   el.innerHTML = items.map(([value, label]) => `<button type="button" data-v="${esc(value)}" aria-pressed="${String(value) === String(current)}">${esc(label)}</button>`).join('');
   el.onclick = (e) => { const b = e.target.closest('button'); if (b) onPick(b.dataset.v); };
 };
 const notFound = (what, href, label) => `<div class="body"><p>${what}</p><p><a class="more" href="${href}">${label}</a></p></div>`;
-// 문장을 쉼표·마침표 뒤에서 줄을 바꾼다(세로쓰기 제목)
 const lines = (text, at) => text.split(new RegExp(`(?<=${at})`)).map(esc).join('<br>');
 
 const pages = {
@@ -79,7 +70,6 @@ const pages = {
     $('hero-copy').innerHTML = lines(facility.copy, '、');
     $('hero-lead').innerHTML = lines(facility.lead, '。');
     $('today-date').textContent = todayText();
-    // 가장 새 공지 한 건을 첫 화면 바로 아래에 보인다(임시 휴업 같은 알림이 묻히지 않게)
     $('today-news').textContent = news[0].title;
     $('today-news').href = `article.html?id=${news[0].id}`;
     $('about').innerHTML = facility.about.map((p) => `<p>${esc(p)}</p>`).join('');
@@ -93,7 +83,6 @@ const pages = {
   },
 
   shops() {
-    // 조건은 주소에 남긴다(새로 고치거나 주소를 건네도 같은 목록이 보이게)
     const q = new URLSearchParams(location.search);
     const state = { cat: categories.includes(q.get('cat')) ? q.get('cat') : '', wing: wingIds.includes(q.get('wing')) ? q.get('wing') : '', open: q.get('open') === '1' };
     $('photo-note').textContent = PHOTO_NOTE;
@@ -125,7 +114,6 @@ const pages = {
     if (!s) { $('main').innerHTML = notFound('お探しの店舗が見つかりません。', 'shops.html', 'ショップの一覧へ'); return; }
     document.title = `${s.name}｜${facility.name}`;
     const now = new Date();
-    // 정기 휴일을 아는 점포만 7일 표를 보인다(모르는 채로 그리면 매일 영업하는 것처럼 보인다)
     const showWeek = !s.paused && !s.closedNote;
     const others = shops.filter((x) => x.wing === s.wing && x !== s);
     const render = () => {
@@ -206,7 +194,6 @@ const pages = {
     if (i < 0) { $('main').innerHTML = notFound('お探しのお知らせが見つかりません。', 'news.html', 'お知らせの一覧へ'); return; }
     const n = news[i];
     document.title = `${n.title}｜${facility.name}`;
-    // 목록은 새 것이 위라서 앞 번호가 더 새 공지다
     const side = (x, label) => (x ? `<a href="article.html?id=${esc(x.id)}"><small>${label}</small>${esc(x.title)}</a>` : '<span></span>');
     $('main').innerHTML = `
       <ol class="crumb"><li><a href="index.html">トップ</a></li><li><a href="news.html">お知らせ</a></li><li>${esc(dateText(n.date))}</li></ol>
@@ -238,13 +225,11 @@ const pages = {
     $('lead').textContent = tenant.lead;
     $('pending').textContent = tenant.pending;
     $('points').innerHTML = list(tenant.points);
-    // 값이 하나도 없는 열(広さ・用途 등)은 열째 숨긴다
     const cols = [['区画', (t) => `${wingName(t.wing)} ${t.floor}階　${t.name}`], ['広さ', (t) => t.area], ['用途', (t) => t.use], ['状況', (t) => t.status]]
       .filter(([, get], i) => i === 0 || tenant.spaces.some((t) => get(t) != null));
     $('spaces-head').innerHTML = `<tr>${cols.map(([k]) => `<th scope="col">${k}</th>`).join('')}</tr>`;
     $('spaces').innerHTML = tenant.spaces.map((t) => `<tr>${cols.map(([, get], i) => (i ? `<td>${esc(get(t))}</td>` : `<th scope="row">${esc(get(t))}</th>`)).join('')}</tr>`).join('');
     $('building').innerHTML = building(false, { vacantHref: 'contact.html?topic=出店のご相談' });
-    // 내용이 없는 절은 제목까지 숨긴 채로 둔다
     for (const key of ['support', 'steps']) {
       $(key).innerHTML = list(tenant[key]);
       $(`${key}-sec`).hidden = !tenant[key].length;
@@ -263,7 +248,6 @@ const pages = {
     const topic = form.elements.topic;
     topic.innerHTML = `<option value="">選んでください</option>${contactTopics.map((t) => `<option>${esc(t)}</option>`).join('')}`;
     if (contactTopics.includes(param('topic'))) topic.value = param('topic');
-    // [칸 이름, 화면에 보이는 이름, 틀렸을 때의 글(맞으면 '')]
     const fields = [
       ['topic', 'お問い合わせの種類', (v) => (v ? '' : 'お問い合わせの種類を選んでください。')],
       ['name', 'お名前', (v) => (v ? '' : 'お名前を入力してください。')],
@@ -273,7 +257,6 @@ const pages = {
     ];
     const show = (step) => {
       for (const id of ['step-form', 'step-confirm', 'step-done']) $(id).hidden = id !== step;
-      // 화면이 바뀐 것을 읽어 주고 맨 위부터 보이게 한다
       const h = $(step).querySelector('h2');
       h.focus();
       $(step).scrollIntoView({ block: 'start' });

@@ -8,7 +8,6 @@ mountChrome();
 const main = document.getElementById('main');
 const shop = findShop(param('id'));
 
-// 하루 띠가 그리는 시간 범위(6時〜24時). 이 범위 밖의 영업시간이 생기면 넓힌다.
 const DAY_START = 6 * 60;
 const DAY_END = 24 * 60;
 const pos = (min) => ((min - DAY_START) / (DAY_END - DAY_START)).toFixed(4);
@@ -48,10 +47,8 @@ function dayBand(now) {
     </p>`;
 }
 
-// 정기 휴일을 모르는 점포(closedNote)에서 7일 표를 그리면 매일 영업하는 것처럼 보이므로 그리지 않는다
 const showWeek = shop && !shop.paused && !shop.closedNote;
 function weekList(now) {
-  // 관리 앱 데모의 임시 휴업은 오늘 하루에만 걸린다
   const demoClosed = Boolean(readDemo().closed?.[shop.id]);
   return weekHours(shop, now).map((d, i) => {
     const [, m, day] = d.ymd.split('-');
@@ -66,7 +63,6 @@ function weekList(now) {
 const telLink = (s) => `<a href="${telHref(s.tel)}">${esc(s.tel)}</a>`;
 const siteLink = (s, cls = '') => `<a${cls} href="${esc(s.url)}" target="_blank" rel="noopener">${urlLabel(s.url)}<span class="vh">(新しいタブ)</span></a>`;
 
-// 값이 없는 줄은 그리지 않는다
 const facts = () => [
   ['場所', esc(placeText(shop))],
   ['営業時間', esc(hoursText(shop))],
@@ -78,7 +74,6 @@ const facts = () => [
   [shop.url && urlLabel(shop.url), shop.url && `<a class="url" href="${esc(shop.url)}" target="_blank" rel="noopener">${esc(shop.url.replace(/^https?:\/\/(www\.)?|\/$/g, ''))}<span class="vh">(新しいタブ)</span></a>`],
 ].filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
 
-// 이 점포가 있는 층마다 평면도를 한 장씩. 이 점포의 칸만 밝게 칠한다(pages.css 의 .here)
 const floors = shop ? [...new Set(plan.units.filter((u) => u.shop === shop.id).map((u) => u.floor))].sort() : [];
 const locMaps = () => floors.map((f) => `<figure class="loc">
   <div class="loc-map plan" style="--ratio:${siteRatio}" role="img" aria-label="${floorLabel(f)}の平面図。${esc(shop.name)}は${esc(wingName(shop.wing))}にあります">${planHtml(f)}</div>
@@ -87,7 +82,6 @@ const locMaps = () => floors.map((f) => `<figure class="loc">
 function render() {
   const now = new Date();
   document.title = `${shop.name}｜潮さい市場`;
-  // 같은 건물의 점포를 먼저, 휴업 중인 점포는 뒤로
   const others = shops.filter((s) => s.id !== shop.id)
     .sort((a, b) => Boolean(a.paused) - Boolean(b.paused) || (b.wing === shop.wing) - (a.wing === shop.wing)).slice(0, 3);
   main.innerHTML = `
@@ -177,7 +171,6 @@ function render() {
   reveal();
 }
 
-// 시각이 바뀌면 띠와 상태만 다시 그린다
 function refresh() {
   const now = new Date();
   if (!shop.paused) document.getElementById('day').innerHTML = dayBand(now);

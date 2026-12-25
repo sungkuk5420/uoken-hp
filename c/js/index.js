@@ -5,7 +5,6 @@ import { $, chrome, now, fixedTime, jstMinutes, toMin, hm, byFloor, floorBadge, 
 
 chrome();
 
-// 휴업 중인 점포는 시간표가 없다. 영업 중 수·다음 개점·시간 축은 영업하는 점포로만 센다
 const active = shops.filter((s) => !s.paused);
 const pausedN = shops.length - active.length;
 
@@ -22,15 +21,12 @@ function renderNow(d) {
       <a class="more" href="shops.html?open=1">店舗を見る</a>`;
     return;
   }
-  // 영업 중이 없을 때는 다음에 여는 점포를 알려 준다
   const next = active.filter((s) => live(s, d).status === 'before').sort((a, b) => toMin(a.open) - toMin(b.open))[0];
   box.innerHTML = next
     ? `<div><p class="now-label">いま営業中の店舗はありません</p><p class="now-msg">次の開店は <time>${esc(next.open)}</time>(${esc(next.name)})</p></div>`
     : `<div><p class="now-label">いま営業中の店舗はありません</p><p class="now-msg">${active.some((s) => live(s, d).status === 'after') ? '本日の営業はすべて終了しました' : '本日は営業する店舗がありません'}</p></div>`;
 }
 
-// 오늘의 영업시간: 영업하는 점포를 한 축(가장 이른 개점 ~ 가장 늦은 폐점)에 막대로 그리고, 건물마다 묶는다.
-// 휴업 중인 점포는 막대 대신 「休業中」 줄로 각 건물의 끝에 둔다
 function renderTimeline(d) {
   const start = Math.floor(Math.min(...active.map((s) => toMin(s.open))) / 60) * 60;
   const end = Math.ceil(Math.max(...active.map((s) => toMin(s.close))) / 60) * 60;
@@ -46,7 +42,6 @@ function renderTimeline(d) {
     else if (status === 'closed') lane = `<span class="tl-off${label === '本日臨時休業' ? ' is-warn' : ''}">${label === '本日臨時休業' ? '臨時休業' : '定休日'}</span>`;
     else {
       const pos = `left:${pct(toMin(s.open))}%;width:${pct(toMin(s.close)) - pct(toMin(s.open))}%`;
-      // 시각 글자는 현재선보다 위에 둬서 선이 글자를 가르지 않게 한다
       lane = `<span class="tl-bar${status === 'open' ? ' is-open' : ''}" style="${pos}"></span><span class="tl-txt${status === 'open' ? ' is-open' : ''}" style="${pos}"><span>${esc(s.open)}–${esc(s.close)}</span></span>`;
     }
     return `<li><a class="tl-row${s.paused ? ' is-paused' : ''}" href="shop.html?id=${encodeURIComponent(s.id)}">
@@ -78,7 +73,6 @@ function renderTimeline(d) {
   <p class="tl-out">${esc(facility.hoursNote)}</p>`;
 }
 
-// 점포 찾기: 입력하는 대로 거른다
 const q = $('#q');
 function renderSearch(d) {
   const v = q.value.trim();
@@ -101,7 +95,6 @@ function renderStatic() {
     ? `<a class="news1" href="article.html?id=${encodeURIComponent(n.id)}"><time datetime="${esc(n.date)}">${esc(dateText(n.date))}</time><span class="tag">${esc(n.tag)}</span><b>${esc(n.title)}</b></a>`
     : '<p class="note">お知らせはまだありません。</p>';
 
-  // 층마다 건물별로 무엇이 있는지. 빈 구획도 적는다
   $('#floors').innerHTML = [...facility.floors].sort((a, b) => a.floor - b.floor).map((f) => {
     const parts = facility.wings.map((w) => {
       const names = shopsOnFloor(f.floor, w.id).map((s) => (s.paused ? `${s.name}(休業中)` : s.name));
@@ -129,5 +122,4 @@ function render() {
 renderStatic();
 render();
 onDemoChange(render);
-// 시각이 바뀌면 막대 색과 현재선이 달라진다
 if (!fixedTime()) setInterval(render, 60e3);

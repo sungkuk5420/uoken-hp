@@ -43,7 +43,6 @@ function setStep(s) {
   });
 }
 
-// 단계가 바뀌면 새 화면의 제목으로 포커스를 옮겨 화면 읽기 프로그램에도 바뀐 것을 알린다
 function focusHead() {
   const h = stage.querySelector('h3');
   h.tabIndex = -1;
@@ -85,7 +84,6 @@ function showInput() {
       });
     });
   };
-  // 한 번 보내기를 누른 뒤에는 고칠 때마다 오류를 다시 본다
   form.addEventListener('input', () => { if (tried) { read(); paint(check(values)); } });
   form.addEventListener('change', () => { if (tried) { read(); paint(check(values)); } });
   form.addEventListener('submit', (e) => {

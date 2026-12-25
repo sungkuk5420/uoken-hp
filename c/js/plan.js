@@ -1,15 +1,11 @@
-// 평면도 SVG. 플로어 안내와 출점 안내가 함께 쓴다
 import { facility, plan, tenant } from '../../data.js';
 import { esc, findShop, live, placeText, wingName } from '../../shared.js';
 import { words } from './ui.js';
 
-// ─ 평면도: data.js 의 plan(m 단위)을 화면 폭에 맞춰 축척해 西館·本館 을 나란히 그린다 ─
-// viewBox 의 1 이 화면의 1px 이라 스마트폰에서도 글자가 줄지 않는다
 const PAD = 1; // 외벽 선이 잘리지 않을 만큼
 const TOP = 28; // 건물 이름 줄
 const MAX_W = 760;
 const textW = (t, fs) => [...t].reduce((w, c) => w + (c.charCodeAt(0) < 0x2000 ? 0.56 : 1) * fs, 0);
-// 글자를 낱말 사이에서 n 줄로 나눈다. 가장 긴 줄이 가장 짧아지는 곳을 고른다
 function split(t, n) {
   if (n === 1) return [t];
   const ws = words(t);
@@ -28,7 +24,6 @@ function split(t, n) {
   go(0, n, []);
   return best;
 }
-// 칸 안에 들어가는 글자 배치를 고른다. 없으면 null(번호 표지로 대신한다)
 function fit(name, sub, w, h, sizes = [15, 14, 13, 12, 11]) {
   const iw = w - 5;
   const ih = h - 3;
@@ -57,8 +52,6 @@ function labelSvg(L, cx, cy, cls = 'u-name') {
   return `<text class="${cls}" text-anchor="middle" style="font-size:${L.fs}px">${names}</text>${sub}`;
 }
 
-// 칸의 외곽선. ㄱ자 구획(part)은 조각을 하나의 선으로 이어 사이에 선이 생기지 않게 한다
-// shortcut: 조각이 바로 아래(남쪽)에 붙은 모양만 그린다. 옆으로 붙는 구획이 생기면 고친다
 function outline([[x, y, w, h], ...parts]) {
   const right = [`M${x} ${y}H${x + w}`];
   const left = [];
@@ -70,7 +63,6 @@ function outline([[x, y, w, h], ...parts]) {
   return `${right.join('')}V${y + h}${left.join('')}H${x}Z`;
 }
 
-// 돌려주는 keys 는 칸이 작아 이름을 못 쓴 점포. only 는 그릴 건물 id 목록, still 은 누를 수 없는 그림
 export function planSvg(f, d, width, { selId = '', only, still = false } = {}) {
   if (!width) return { svg: '', keys: [] }; // 페이지를 떠날 때 폭 0 으로 불리는 일이 있다
   const shown = facility.wings.filter((w) => !only || only.includes(w.id)).map((w) => ({ ...w, ...plan.wings[w.id] }));
@@ -78,7 +70,6 @@ export function planSvg(f, d, width, { selId = '', only, still = false } = {}) {
   const wings = shown.map((w) => ({ ...w, offsetX: w.offsetX - left }));
   const W = Math.min(MAX_W, Math.floor(width));
   const S = (W - PAD * 2) / Math.max(...wings.map((w) => w.offsetX + w.w));
-  // 좁은 화면에서는 세로만 늘려 얕은 구획에도 이름이 들어가고 손가락으로 누를 수 있게 한다
   const SY = S * (S < 12.3 ? 1.45 : 1);
   const H = Math.ceil(Math.max(...wings.map((w) => w.d)) * SY + TOP + PAD * 2);
   const press = still ? '' : 'tabindex="0" role="button"';
@@ -86,7 +77,6 @@ export function planSvg(f, d, width, { selId = '', only, still = false } = {}) {
 
   const body = wings.map((w) => {
     const px = (rect) => rect.map((v, i) => +(v * (i % 2 ? SY : S)).toFixed(1));
-    // part 조각은 앞 구획에 합친다. 이름·번호는 앞 구획(첫 조각)에만 쓴다
     const units = plan.units.filter((u) => u.wing === w.id && u.floor === f)
       .reduce((out, u) => { if (u.part) out.at(-1).rects.push(px(u.rect)); else out.push({ ...u, rects: [px(u.rect)] }); return out; }, []);
     const cells = units.map((u) => {
@@ -95,7 +85,6 @@ export function planSvg(f, d, width, { selId = '', only, still = false } = {}) {
       const cx = x + uw / 2;
       const cy = y + uh / 2;
       if (u.kind === 'court' || u.kind === 'stairs' || u.kind === 'staff') {
-        // 세로로 긴 칸(テラス席 등)은 글자를 세로로 쓴다
         const L = u.label && fit(u.label, '', uw, uh, [12, 11, 10]);
         const tall = u.label && !L && uh > uw * 2;
         const label = tall ? `<text class="a-name" x="${cx}" y="${cy}" writing-mode="vertical-rl" text-anchor="middle" dominant-baseline="central" style="font-size:12px">${esc(u.label)}</text>` : L ? labelSvg(L, cx, cy, 'a-name') : '';
@@ -116,7 +105,6 @@ export function planSvg(f, d, width, { selId = '', only, still = false } = {}) {
       if (!L) {
         let k = keys.findIndex((x) => x.id === s.id) + 1;
         if (!k) { keys.push(s); k = keys.length; }
-        // 작은 칸은 위쪽(통로·중정)까지 눌리게 한다
         mark = `<rect class="u-hit" x="${x}" y="${y - 24}" width="${uw}" height="${uh + 24}"/><rect class="u-key" x="${cx - 8}" y="${cy - 8}" width="16" height="16" rx="1"/><text class="u-keyt" x="${cx}" y="${cy + 4}" text-anchor="middle">${k}</text>`;
       }
       const dot = st.status === 'open' ? `<circle class="u-dot" cx="${x + 6}" cy="${y + 6}" r="3.5"/>` : '';
@@ -131,7 +119,6 @@ export function planSvg(f, d, width, { selId = '', only, still = false } = {}) {
     </g>`;
   }).join('');
 
-  // 원점은 북서쪽 모서리, y 는 남쪽(data.js 주석) → 위가 북
   const north = `<g class="north" aria-hidden="true" transform="translate(${W - PAD - 5} 2)"><path d="M0 18V2m-4 5 4-5 4 5"/><text x="-8" y="16" text-anchor="end">北</text></g>`;
   const svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="${still ? 'img' : 'group'}" aria-label="${esc(wings.map((w) => w.name).join('と'))} ${f}階の配置図">
     ${body}${north}

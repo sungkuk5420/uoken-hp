@@ -16,7 +16,6 @@ if (i < 0) {
   </div>`;
 } else {
   const n = news[i];
-  // news 는 새 것이 위에 있다: 앞(새 것)은 i-1, 뒤(오래된 것)는 i+1
   const newer = news[i - 1];
   const older = news[i + 1];
   document.title = `${n.title}｜お知らせ｜潮さい市場`;

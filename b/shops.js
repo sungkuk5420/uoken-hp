@@ -5,14 +5,11 @@ import { mountChrome, img, statusHtml, everyMinute, swap, vtName, floorLabel, PH
 
 mountChrome();
 const $ = (id) => document.getElementById(id);
-// PC(마우스)에서는 목록 사진을 숨기고 따라오는 사진이 전환 이름을 맡는다. 이름이 겹치면 페이지 전환이 건너뛰어진다.
 const fine = matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)');
-// 점포가 있는 층. 두 층을 쓰는 점포가 있어 평면 배치에서 읽는다
 const floorsOf = (s) => [...new Set(plan.units.filter((u) => u.shop === s.id).map((u) => u.floor))].sort();
 const FLOORS = [...new Set(shops.flatMap(floorsOf))].sort();
 const WINGS = facility.wings.map((w) => w.id);
 
-// 주소의 값은 정해진 목록에 있을 때만 쓴다
 const state = {
   cat: categories.includes(param('cat')) ? param('cat') : '',
   wing: WINGS.includes(param('wing')) ? param('wing') : '',
@@ -40,7 +37,6 @@ function renderList() {
     (!state.wing || s.wing === state.wing) &&
     (!state.floor || floorsOf(s).includes(state.floor)) &&
     (!state.open || live(s, now).status === 'open'))
-    // 휴업 중인 점포는 뒤로
     .sort((a, b) => Boolean(a.paused) - Boolean(b.paused));
   $('count').innerHTML = `<b>${hit.length}</b>店舗`;
   $('list').innerHTML = hit.length ? hit.map((s) => `
@@ -62,7 +58,6 @@ function renderList() {
     </li>`;
 }
 
-// 거른 상태를 주소에 남겨 새로 고쳐도 그대로 보이게 한다
 function syncUrl() {
   const q = new URLSearchParams();
   if (state.cat) q.set('cat', state.cat);
@@ -83,7 +78,6 @@ document.querySelector('.filters').addEventListener('click', (e) => {
   if (!b) return;
   state[b.dataset.key] = b.dataset.key === 'floor' ? Number(b.dataset.value) : b.dataset.value;
   const { key, value } = b.dataset;
-  // 다시 그린 뒤에도 누른 버튼에 포커스를 남긴다
   update().then(() => document.querySelector(`.chip[data-key="${key}"][data-value="${CSS.escape(value)}"]`)?.focus());
 });
 $('only-open').addEventListener('change', (e) => { state.open = e.target.checked; update(); });
@@ -93,7 +87,6 @@ $('list').addEventListener('click', (e) => {
   update().then(() => $('only-open').focus());
 });
 
-// PC: 줄에 마우스를 올리면 그 점포의 사진이 커서 옆에 따라 나온다
 const peek = $('peek');
 let pos = null;
 let raf = 0;
@@ -130,7 +123,6 @@ $('list').addEventListener('pointermove', (e) => {
     [...peek.children].forEach((i) => {
       const on = i.dataset.id === id;
       i.style.opacity = on ? '1' : '0';
-      // 누르면 이 사진이 상세 페이지의 큰 사진으로 이어진다
       i.style.viewTransitionName = on ? vtName('shop', id) : '';
     });
     peek.classList.toggle('on', Boolean(id));
@@ -140,7 +132,6 @@ $('list').addEventListener('pointermove', (e) => {
 $('list').addEventListener('pointerleave', hidePeek);
 addEventListener('scroll', () => { if (current) hidePeek(); }, { passive: true });
 
-// 영업 상태만 바뀐 경우는 문구만 고친다(목록을 다시 그리면 키보드 포커스가 사라진다). 영업 중만 보기일 때는 목록 자체가 바뀐다.
 function refresh() {
   if (state.open) { renderList(); return; }
   const now = new Date();

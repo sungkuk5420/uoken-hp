@@ -14,7 +14,6 @@ if (!n) {
     <p><a class="btn btn-p" href="news.html">お知らせ一覧へ</a></p>`;
 } else {
   document.title = `${n.title}｜${facility.name}`;
-  // news 는 새 것이 앞이다. 앞 = 더 새 공지, 뒤 = 더 오래된 공지
   const newer = news[i - 1];
   const older = news[i + 1];
   const card = (x, label, cls) => `<a class="${cls}" href="article.html?id=${encodeURIComponent(x.id)}"><small>${label}</small><b>${esc(x.title)}</b></a>`;

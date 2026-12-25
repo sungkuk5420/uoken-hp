@@ -7,11 +7,9 @@ chrome();
 
 const WINGS = facility.wings.map((w) => w.id);
 const TAGS = [...new Set(shops.flatMap((s) => s.tags))];
-// 휴업 중인 점포는 맨 아래
 const RANK = { open: 0, before: 1, after: 2, closed: 3, paused: 4 };
 const ORDER = byFloor(shops);
 
-// 주소의 값은 아는 값일 때만 받는다
 function readState() {
   const p = new URLSearchParams(location.search);
   return {
@@ -46,9 +44,7 @@ function buildForm() {
   $('#q').value = st.q;
   $('#f-open').checked = st.open;
   $('#f-fav').checked = st.fav;
-  // PC 는 넓으니 처음부터 펼친다. 스마트폰은 고른 것이 있을 때만
   $('#f-tags-box').open = st.tags.length > 0 || matchMedia('(min-width: 960px)').matches;
-  // こだわり 가 하나도 없으면 칸을 통째로 숨긴다
   $('#f-tags-box').hidden = !TAGS.length;
 }
 
@@ -86,7 +82,6 @@ function render() {
   $('#empty').hidden = hits.length > 0;
   $('.slist-head').hidden = !hits.length;
   $('#f-tags-n').textContent = st.tags.length ? `${st.tags.length}件選択中` : '';
-  // 0건 안내 문구를 조건에 맞춘다
   $('#empty small').textContent = st.fav && !fav.length
     ? '「行きたい店」はまだありません。店舗のページで「行きたい店に追加」を押すと、ここに並びます。'
     : '条件を減らすと見つかるかもしれません。';
