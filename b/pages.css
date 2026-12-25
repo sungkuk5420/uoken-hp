@@ -113,7 +113,7 @@
 @media (max-width: 1023px) { .shop-hero:has(.pause-note) .shop-hero-in { padding-bottom: 48px; } }
 .pause-note p:first-child { font-size: 18px; font-weight: 700; }
 .pause-note p + p { font-size: 14px; color: var(--sub); }
-.hours-big { margin: 14px 0 12px; font-family: var(--serif); font-weight: 300; font-size: clamp(54px, 4.9vw, 74px); line-height: 1; letter-spacing: -.02em; white-space: nowrap; font-feature-settings: normal; }
+.hours-big { margin: 14px 0 12px; font-family: var(--serif); font-weight: 300; font-size: clamp(min(54px, 15vw), 4.9vw, 74px); line-height: 1; letter-spacing: -.02em; white-space: nowrap; font-feature-settings: normal; }
 .hours-big span { margin: 0 .12em; color: var(--sub); }
 .facts dd { min-width: 0; overflow-wrap: anywhere; }
 .facts a { display: inline-block; padding-block: 8px; margin-block: -8px; }
@@ -131,6 +131,7 @@
 .loc .cell.here .edge .e { display: none; }
 .loc-vacant .edge .e { stroke: var(--bg2); }
 .loc .k-court { background: transparent; border-style: dashed; }
+.loc .k-passage { background: rgb(241 238 230 / .1); }
 .loc .k-staff { background: rgb(241 238 230 / .05); }
 .loc .k-stairs { background: repeating-linear-gradient(90deg, rgb(241 238 230 / .22) 0 1px, var(--bg) 1px 5px); }
 .loc .k-stairs .c-t { padding: 0 3px; background: var(--bg); }
@@ -145,7 +146,7 @@
 .loc figcaption i { width: 14px; height: 14px; background: var(--paper); }
 @container (max-width: 559px) {
   .loc .cell { font-size: 10px; padding: 0; }
-  .loc .k-court { font-size: 9px; letter-spacing: 0; }
+  .loc :is(.k-court, .k-passage) { font-size: 9px; letter-spacing: 0; }
   .loc .cell.k-shop .c-t, .loc .cell.k-staff .c-t { display: none; }
 }
 @container (max-width: 479px) { .loc .flat .c-v { display: none; } } /* 낮은 칸은 「202号」만. 빈 구획이라는 것은 표에 있다 */
@@ -183,6 +184,15 @@ figure.about-photo .ph { aspect-ratio: 4 / 5; }
   .hours-tbl { font-size: 14px; }
   .hours-tbl th, .hours-tbl td { padding-right: 10px; }
   .hours-tbl td.t { font-size: 16px; }
+}
+/* 아주 좁은 화면: 전화를 영업시간 아래에 둔다 */
+@media (max-width: 374px) {
+  .hours-tbl tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; border-bottom: 1px solid var(--line); }
+  .hours-tbl th, .hours-tbl td { padding-right: 0; border: 0; }
+  .hours-tbl thead th:last-child { display: none; }
+  .hours-tbl tbody th { grid-row: span 2; padding-right: 12px; }
+  .hours-tbl tbody td { padding-bottom: 0; text-align: right; }
+  .hours-tbl tbody .tel { padding: 0 0 8px; }
 }
 
 /* ===== 출점 안내 ===== */

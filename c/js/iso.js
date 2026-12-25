@@ -27,7 +27,7 @@ export function isoSvg() {
     let [x, y, w, d] = u.rect;
     if (u.part) { y -= GAP * 2; d += GAP * 2; }
     x += plan.wings[u.wing].offsetX;
-    const h = u.kind === 'stairs' ? WALL / 2 : WALL;
+    const h = u.kind === 'passage' || (u.kind === 'stairs' && floor > 1) ? 0.3 : u.kind === 'stairs' ? WALL / 2 : WALL;
     return { depth: (x + w / 2) * Math.sin(YAW) + (y + d / 2) * Math.cos(YAW), svg: box(`i-${u.kind}`, x + GAP, y + GAP, w - GAP * 2, d - GAP * 2, base, base + h) };
   }).sort((a, b) => a.depth - b.depth).map((c) => c.svg).join('');
 

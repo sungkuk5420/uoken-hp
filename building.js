@@ -1,12 +1,13 @@
 const COS = Math.cos(Math.PI / 6);
 const SLAB = 0.4; // 바닥판 두께(m)
-const HEIGHT = { shop: 1.4, vacant: 1.4, staff: 1.4, stairs: 1, court: 0.12 }; // 칸 높이(m). 실제보다 낮게 그려 뒤쪽의 계단과 작은 칸이 앞 칸에 가리지 않게 한다
+const HEIGHT = { shop: 1.4, vacant: 1.4, staff: 1.4, stairs: 1, court: 0.12, passage: 0.12 }; // 칸 높이(m). 실제보다 낮게 그려 뒤쪽의 계단과 작은 칸이 앞 칸에 가리지 않게 한다
 const FALLBACK = ['#8e8e93', '#636366', '#48484a']; // colors 에 없는 분류도 그림은 그린다(표시용 기본값)
 const TONE = {
   vacant: ['#fbfaf6', '#e2dccd', '#d3ccba'],
   staff: ['#c9c5bc', '#aaa59a', '#979287'],
   stairs: ['#ddd7c8', '#c4bdab', '#b3ac99'],
   court: ['#e3dfd2', '#cfc9b9', '#c4bdab'],
+  passage: ['#e3dfd2', '#cfc9b9', '#c4bdab'],
 };
 const FLOOR_TONE = ['#fbfaf6', '#d9d3c4', '#c4bdab'];
 
@@ -85,7 +86,8 @@ export function buildingSvg(plan, shops, colors, { unit = 10, wingNames = {}, sh
       const b = u.part ? overlapInto(item, item.main) : item;
       if (group !== item.main) body += `${group ? '</g>' : ''}<g class="b-unit">`;
       group = item.main;
-      const h = HEIGHT[u.kind] ?? 0;
+      const h = u.kind === 'stairs' && !first ? HEIGHT.passage : HEIGHT[u.kind] ?? 0; // 위층의 계단은 내려가는 자리라 바닥만 그린다
+      if (first && u.kind === 'stairs') body += box(b, z - SLAB, z, FLOOR_TONE); // 건물 바닥판 밖에 있는 계단
       const [cx, cy] = [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2];
       if (u.kind === 'shop') {
         const s = shopOf[u.shop];
@@ -98,7 +100,7 @@ export function buildingSvg(plan, shops, colors, { unit = 10, wingNames = {}, sh
         if (!u.part) labels += text('b-vacant', cx, cy, z + h, u.label ?? '空き', room(b) >= label.length * 12 ? ' 空き区画' : '');
       } else {
         body += box(b, z, z + h, TONE[u.kind] ?? TONE.staff);
-        const label = u.label ?? '';
+        const label = u.part ? '' : u.label ?? '';
         const [lx, ly] = u.kind === 'court' ? [b.x0 + (b.x1 - b.x0) * 0.25, b.y0 + (b.y1 - b.y0) * 0.6] : u.kind === 'stairs' ? [cx - 0.3, cy - 0.4] : [cx, cy];
         if (label && room(b) >= label.length * 11) labels += text('b-label', lx, ly, z + h, label);
       }

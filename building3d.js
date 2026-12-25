@@ -2,6 +2,7 @@ import * as THREE from './vendor/three/three.module.min.js';
 
 const WALL = 1.25, WALL_LOW = 0.5; // 벽 높이(m): 점포, 빈 구획. 안쪽 바닥이 보이게 눈높이 아래에서 잘랐다
 const SLAB = 0.22; // 바닥판 두께
+const WALL_UNDER = 0.7; // 계단 밑 구획의 벽
 const RISE = WALL + SLAB; // 2층이 1층 위에 얹힐 때의 높이
 const MARGIN = { side: 1.5, front: 2.9 }; // 건물 둘레의 받침 여백. 앞쪽에는 건물 이름을 쓴다
 const EDGE = 0.35; // 바닥판이 벽보다 나온 길이
@@ -42,6 +43,23 @@ export const THEMES = {
     azimuth: -20, elevation: 54,
   },
 };
+
+export function treads(plan, u, n = 12) {
+  const [x, y, w, d] = (plan.units.find((o) => o.kind === 'stairs' && o.wing === u.wing && o.floor > u.floor && o.up === u.up) ?? u).rect;
+  const row = (count, at) => Array.from({ length: count }, (_, i) => at(i));
+  const all = u.up === 'turn'
+    ? [ // 동쪽 줄로 남쪽까지 반 층 오르고, 참에서 돌아 서쪽 줄로 올라온다
+      ...row(n / 2, (i) => ({ rect: [x + w / 2, y + d * (0.31 + (0.38 * i) / (n / 2)), x + w, y + d * (0.31 + (0.38 * (i + 1)) / (n / 2))], h: (i + 1) / n })),
+      { rect: [x, y + d * 0.69, x + w, y + d], h: 0.5 },
+      ...row(n / 2, (i) => ({ rect: [x, y + d * (0.69 - (0.38 * (i + 1)) / (n / 2)), x + w / 2, y + d * (0.69 - (0.38 * i) / (n / 2))], h: 0.5 + (i + 1) / n })),
+      { rect: [x, y, x + w, y + d * 0.31], h: 1, top: true },
+    ]
+    : row(n, (i) => { const k = u.up === 'west' ? n - 1 - i : i; return { rect: [x + (w * k) / n, y, x + (w * (k + 1)) / n, y + d], h: (i + 1) / n }; });
+  const [a, b, c, e] = u.rect;
+  return all.filter(({ rect: r }) => r[0] > a - 0.01 && r[1] > b - 0.01 && r[2] < a + c + 0.01 && r[3] < b + e + 0.01);
+}
+export const underStairs = (plan, u) => plan.units.some((o) => o.kind === 'stairs' && o.wing === u.wing && o.floor === u.floor + 1
+  && o.rect[0] < u.rect[0] + u.rect[2] && o.rect[0] + o.rect[2] > u.rect[0] && o.rect[1] < u.rect[1] + u.rect[3] && o.rect[1] + o.rect[3] > u.rect[1]);
 
 const uniq = (list) => [...new Set(list.map((n) => Math.round(n * 1000) / 1000))].sort((a, b) => a - b);
 const within = (r, x, y) => x > r[0] && x < r[2] && y > r[1] && y < r[3];
@@ -147,7 +165,7 @@ void main() {
 }`;
 
 const STYLE = `
-.b3d{position:relative;touch-action:pan-y pinch-zoom;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.b3d{position:relative;overflow-x:clip;touch-action:pan-y pinch-zoom;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .b3d.is-hot{cursor:pointer}.b3d.is-drag{cursor:grabbing}
 .b3d canvas,.b3d>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .b3d>svg{pointer-events:none;overflow:visible}
@@ -198,7 +216,7 @@ export function mountBuilding3d(host, opts) {
     const [x, y, w, d] = u.rect, ox = plan.wings[u.wing].offsetX, rect = [ox + x, y, ox + x + w, y + d];
     if (u.part) { units.at(-1).rects.push(rect); continue; }
     const shop = u.kind === 'shop' ? shopOf(u.shop) ?? null : null;
-    units.push({ id: shop?.id ?? `${u.wing}/${u.label}`, kind: u.kind, shop, label: u.label, wing: u.wing, floor: u.floor, rects: [rect], pick: u.kind === 'shop' || u.kind === 'vacant', heat: 0 });
+    units.push({ id: shop?.id ?? `${u.wing}/${u.label}`, kind: u.kind, shop, label: u.label, wing: u.wing, floor: u.floor, rects: [rect], src: u, wall: u.kind === 'vacant' ? WALL_LOW : underStairs(plan, u) ? WALL_UNDER : WALL, pick: u.kind === 'shop' || u.kind === 'vacant', heat: 0 });
   }
   const info = ({ id, kind, shop, label, wing, floor }) => ({ id, kind, shop, label, wing, floor });
 
@@ -206,7 +224,6 @@ export function mountBuilding3d(host, opts) {
   const home = { az: THREE.MathUtils.degToRad(theme.azimuth), el: THREE.MathUtils.degToRad(theme.elevation) };
   const sun = new THREE.Vector3(-Math.cos(home.az) * 0.86 + Math.sin(home.az) * 0.3, 1.05, Math.sin(home.az) * 0.86 + Math.cos(home.az) * 0.3).normalize();
   const boxUniform = { value: new THREE.Vector4(mapBox[0], mapBox[1], mapBox[2] - mapBox[0], mapBox[3] - mapBox[1]) };
-  let indoor = null; // 2층 밑에 서는 사람: 2층이 바로 위에 얹히면 머리가 바닥을 뚫어 감춘다
   const levels = floors.map((floor, k) => {
     const root = new THREE.Group();
     scene.add(root);
@@ -226,13 +243,8 @@ export function mountBuilding3d(host, opts) {
     const wallRects = (list) => list.flatMap((u) => loops(u.rects).flatMap((pts) => pts.map((a, i) => { const b = pts[(i + 1) % pts.length]; return grow([Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])], T / 2); })));
 
     const ground = plan.units.filter((u) => u.floor === floors[0] && u.kind === 'court');
-    const plates = wings.flatMap((w) => {
-      if (!k) return [grow(w.rect, EDGE)];
-      if (!mine.some((u) => u.wing === w.id)) return []; // 이 층이 없는 건물
-      const open = ground.filter((u) => u.wing === w.id).map((u) => { const ox = plan.wings[u.wing].offsetX, [x, y, a, b] = u.rect; return [ox + x, y, ox + x + a, y + b]; });
-      return cells([w.rect], open).list.map((c) => grow(c.rect, EDGE));
-    });
-    const stairs = rectsOf('stairs'), well = k && stack ? stairs : [];
+    const stairs = rectsOf('stairs'), well = k ? stairs : [];
+    const plates = (k ? mine.filter((u) => u.kind !== 'stairs').flatMap((u) => u.rects) : [...wings.map((w) => w.rect), ...stairs]).map((r) => grow(r, EDGE));
     put(block(plates, SLAB, -SLAB, well), theme.plate, 0, { cast: true, receive: true });
     if (!k) {
       put(block([foot], BASE, -SLAB - BASE, [], 0.09), theme.base, 0, { cast: true, receive: true });
@@ -243,11 +255,12 @@ export function mountBuilding3d(host, opts) {
       m.renderOrder = -1;
     }
     const walled = mine.filter((u) => u.kind === 'shop'), vacant = mine.filter((u) => u.kind === 'vacant'), staff = mine.filter((u) => u.kind === 'staff');
-    if (walled.length || staff.length) put(block(wallRects([...walled, ...staff]), WALL), theme.wall, -1, { cast: true });
+    for (const h of [WALL, WALL_UNDER]) { const list = [...walled, ...staff].filter((u) => u.wall === h); if (list.length) put(block(wallRects(list), h), theme.wall, -1, { cast: true }); }
     if (vacant.length) put(block(wallRects(vacant), WALL_LOW), theme.wall, -1, { cast: true });
     for (const u of staff) put(block(u.rects.map((r) => grow(r, -T / 2)), WALL - 0.03), theme.staff, -1);
     for (const u of mine) {
       if (u.kind === 'court') u.mesh = put(sheet(u.rects, 0.012), theme.court, /テラス/.test(u.label ?? '') ? 3 : 1);
+      if (u.kind === 'passage') u.mesh = put(sheet(u.rects, 0.012), theme.court, 3);
       if (!u.pick) continue;
       const pair = u.kind === 'vacant' ? (vacantOnly ? theme.offer : theme.vacant) : vacantOnly ? theme.quiet : u.shop?.paused ? theme.paused : theme.floors[u.shop?.category] ?? theme.floors.default;
       u.fill = raw(pair[0]);
@@ -256,20 +269,18 @@ export function mountBuilding3d(host, opts) {
       u.hotInk = theme.hot?.[1] ?? pair[1];
       u.mesh = put(sheet(u.rects, 0.012), pair[0], u.kind === 'vacant' ? 2 : 0);
       if (theme.glow && (u.kind === 'vacant' ? vacantOnly : !vacantOnly && !u.shop?.paused)) {
-        const m = put(block(u.rects, (u.kind === 'vacant' ? WALL_LOW : WALL) - 0.03, 0.006, wallRects([u]).map((r) => grow(r, 0.006)), 0.002), pair[0], 4).material;
+        const m = put(block(u.rects, u.wall - 0.03, 0.006, wallRects([u]).map((r) => grow(r, 0.006)), 0.002), pair[0], 4).material;
         m.side = THREE.BackSide;
         m.uniforms.uColor = u.mesh.material.uniforms.uColor;
         m.userData.blend = true;
       }
-      u.rim = put(block(wallRects([u]).map((r) => grow(r, 0.03)), 0.07, u.kind === 'vacant' ? WALL_LOW : WALL, [], 0.015), theme.rim, -1);
+      u.rim = put(block(wallRects([u]).map((r) => grow(r, 0.03)), 0.07, u.wall, [], 0.015), theme.rim, -1);
       u.rim.visible = false;
     }
-    const steps = 8;
-    for (const [x0, y0, x1, y1] of k && !stack ? [] : stairs) {
-      const w = (x1 - x0) / steps;
-      put(merge(Array.from({ length: steps }, (_, i) => { const h = (RISE * (i + 1)) / steps; return block([[x0 + w * i, y0 + 0.1, x0 + w * (i + 1), y1 - 0.1]], k ? 0.12 : h, k ? h - RISE - 0.12 : 0, [], 0.02); })), theme.stairs, -1, { cast: !k });
+    for (const u of mine) if (u.kind === 'stairs') {
+      const ox = plan.wings[u.wing].offsetX, list = treads(plan, u.src).filter((s) => k || !s.top);
+      put(merge(list.map(({ rect: [x0, y0, x1, y1], h }) => block([[ox + x0, y0, ox + x1, y1]], k ? 0.12 : RISE * h, k ? RISE * (h - 1) - 0.12 + (stack ? 0 : 0.015) : 0, [], 0.02))), theme.stairs, -1, { cast: !k });
     }
-    if (k && !stack) for (const r of stairs) put(sheet([r], 0.012), theme.stairs, 3);
     if (!k && theme.props) {
       const extras = [];
       const person = (x, z, s = 1) => extras.push(new THREE.CylinderGeometry(0.13 * s, 0.21 * s, 1.3 * s, 14).translate(x, 0.65 * s, z), new THREE.SphereGeometry(0.15 * s, 14, 10).translate(x, 1.5 * s, z));
@@ -283,10 +294,9 @@ export function mountBuilding3d(host, opts) {
           }
         } else for (const [fx, fz, s] of [[0.2, 0.72, 1], [0.255, 0.75, 0.94], [0.8, 0.3, 1]]) person(ox + x + w * fx, y + d * fz, s);
       }
-      if (extras.length) put(merge(extras.splice(0)), theme.figure, -1, { cast: true });
       const main = plan.wings.main;
-      if (main) for (const [fx, z, s] of [[0.2, 13.8, 1], [0.76, 13.5, 0.96], [0.8, 13.7, 0.66]]) person(main.offsetX + main.w * fx, z, s);
-      if (extras.length) indoor = put(merge(extras), theme.figure, -1, { cast: true });
+      if (main) for (const [fx, z, s] of [[0.5, 14.2, 1], [0.76, 13.9, 0.96], [0.8, 14.1, 0.66]]) person(main.offsetX + main.w * fx, z, s);
+      if (extras.length) put(merge(extras), theme.figure, -1, { cast: true });
     }
     return { floor, k, root, shared, corners: loops(plates).flat(), casters, receivers, owned, map: null, lift: 0, dim: 0, alpha: 1 };
   });
@@ -455,7 +465,7 @@ export function mountBuilding3d(host, opts) {
     return null;
   }
   const HEIGHTS = [0, 0.35, WALL_LOW, 0.8, 1.05, WALL];
-  const solids = units.filter((u) => u.pick || u.kind === 'staff').map((u) => ({ u, steps: u.kind === 'vacant' ? 3 : HEIGHTS.length, rects: u.rects.map((r) => grow(r, T / 2)) }));
+  const solids = units.filter((u) => u.pick || u.kind === 'staff').map((u) => ({ u, steps: HEIGHTS.filter((h) => h <= u.wall).length, rects: u.rects.map((r) => grow(r, T / 2)) }));
   function coverAt(px, py) {
     for (let k = levels.length - 1; k >= 0; k--) {
       const L = levels[k];
@@ -467,6 +477,11 @@ export function mountBuilding3d(host, opts) {
     return null;
   }
 
+  const drawnAt = (px, py) => levels.some((L) => {
+    const [low, high] = [L.lift - (L.k ? 0 : SLAB), L.lift + WALL].map((y) => toPlan(px, py, y));
+    return (!L.k && within(foot, ...low)) || units.some((u) => u.floor === L.floor && u.rects.some((r) => within(r, ...low) || within(r, ...high)));
+  });
+
   function layout() {
     laid = true;
     const [W, Hh] = size, narrow = W < 520, boxes = [];
@@ -477,9 +492,15 @@ export function mountBuilding3d(host, opts) {
     const rectOf = (x, y, w, h) => [x - w / 2, y - h / 2, x + w / 2, y + h / 2];
     const near = (a, b, m) => a[0] < b[2] + m && a[2] > b[0] - m && a[1] < b[3] + m && a[3] > b[1] - m;
     const hits = (a, m = 3) => boxes.some((b) => near(a, b, m));
-    const inside = (u, L, x, y, w, h, low = 0.05, high = 0.3) => [[0, low], [u.kind === 'vacant' ? WALL_LOW : WALL, high]].every(([z, slack]) => [-1, 0, 1].every((i) => [-1, 1].every((j) => { const p = toPlan(x + (i * w) / 2, y + (j * h) / 2, L.lift + z); return u.rects.some((r) => within(grow(r, slack), ...p)); })));
+    const inside = (u, L, x, y, w, h, low = 0.05, high = 0.3) => [[0, low], [u.wall, high]].every(([z, slack]) => [-1, 0, 1].every((i) => [-1, 1].every((j) => { const p = toPlan(x + (i * w) / 2, y + (j * h) / 2, L.lift + z); return u.rects.some((r) => within(grow(r, slack), ...p)); })))
+      && [-1, 1].every((i) => [-1, 1].every((j) => { const v = coverAt(x + (i * w) / 2, y + j * h * 0.35); return !v?.id || v === u; })); // 앞 칸의 벽 위에 얹히지도 않아야 한다
     const measure = (t) => [t.el.offsetWidth, t.el.offsetHeight];
-    for (const t of tags) if (t.level) { place(t); const [w, h] = measure(t); if (shownFloor(t)) boxes.push(rectOf(t.x, t.y, w, h)); }
+    for (const t of tags) if (t.level) {
+      const [w, h] = measure(t), grid = [-0.5, -0.25, 0, 0.25, 0.5];
+      const cost = (side) => { t.side = side; place(t); return grid.reduce((n, i) => n + grid.filter((j) => drawnAt(t.x + i * w, t.y + j * h)).length, 0) * 10 + (hits(rectOf(t.x, t.y, w, h)) ? 500 : 0) + side; };
+      t.side = [0, 1, 2, 3].map((side) => [cost(side), side]).sort((a, b) => a[0] - b[0])[0][1];
+      place(t);
+      if (shownFloor(t)) boxes.push(rectOf(t.x, t.y, w, h)); }
     const order = (t) => (t.unit.pick ? 0 : 1);
     const late = [];
     for (const t of tags.filter((v) => v.unit).sort((a, b) => order(a) - order(b))) {
@@ -580,9 +601,9 @@ export function mountBuilding3d(host, opts) {
     const L = levels.find((l) => l.floor === t.floor);
     let p;
     if (t.level) {
-      const base = L.k ? wings.map((w) => grow(w.rect, EDGE)) : [foot], y = L.k ? L.lift : -SLAB;
-      const c = base.flatMap((r) => [[r[0], r[1]], [r[0], r[3]], [r[2], r[1]], [r[2], r[3]]]).map(([x, z]) => toScreen(x, y, z)).sort((a, b) => a[0] - b[0])[0];
-      p = [c[0] + t.el.offsetWidth / 2, c[1] - t.el.offsetHeight / 2 - (size[0] < 520 ? 12 : 26)];
+      const y = L.k ? L.lift : -SLAB;
+      const c = (L.k ? L.corners : [[foot[0], foot[1]], [foot[0], foot[3]], [foot[2], foot[1]], [foot[2], foot[3]]]).map(([x, z]) => toScreen(x, y, z)).sort((a, b) => a[0] - b[0])[t.side >> 1];
+      p = [Math.max(c[0] - (t.side & 1 ? t.el.offsetWidth + 8 : 0), 2) + t.el.offsetWidth / 2, Math.max(c[1] - t.el.offsetHeight / 2 - (size[0] < 520 ? 12 : 26), t.el.offsetHeight / 2)];
     } else p = toScreen(t.at[0], t.at[1] + (t.wing ? 0 : L.lift), t.at[2]);
     [t.x, t.y] = p;
   }
@@ -653,7 +674,6 @@ export function mountBuilding3d(host, opts) {
       L.shared.uAlpha.value = L.alpha;
       for (const m of L.owned) if (!m.material.uniforms.uGround.value) m.material.transparent = L.alpha < 0.999 || Boolean(m.material.userData.blend);
     }
-    if (indoor) indoor.visible = stack || !levels[1] || levels[1].alpha < 0.5;
     const plateColor = raw(theme.plate);
     for (const u of units) if (u.pick) {
       u.mesh.material.uniforms.uColor.value.copy(u.fill).lerp(plateColor, Math.min(1, u.mute + levels.find((l) => l.floor === u.floor).dim * (theme.dim < 0.5 ? 2 : 1.3))).lerp(u.hot, u.heat);

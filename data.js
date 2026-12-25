@@ -134,27 +134,37 @@ export const shops = [
 export const plan = {
   wings: {
     west: { w: 24.6, d: 22, offsetX: 0 },
-    main: { w: 18.3, d: 18.3, offsetX: 27 },
+    main: { w: 18.3, d: 19.8, offsetX: 28.6 },
   },
   units: [
-    { wing: 'west', floor: 1, kind: 'court', label: 'テラス席', rect: [0, 0, 4, 14.4] },
+    { wing: 'west', floor: 1, kind: 'court', label: 'テラス席', rect: [0, 0, 4, 10.1] },
     { wing: 'west', floor: 1, kind: 'shop', shop: 'pudding', label: '101号', rect: [4, 0, 12.9, 7.7] },
     { wing: 'west', floor: 1, kind: 'staff', label: '103号 関係者', rect: [16.9, 0, 7.7, 4.6] },
     { wing: 'west', floor: 1, kind: 'shop', shop: 'zin', label: '102号', rect: [16.9, 4.6, 7.7, 11.8] },
     { wing: 'west', floor: 1, kind: 'court', label: '中庭', rect: [4, 7.7, 12.9, 6.7] },
-    { wing: 'west', floor: 1, kind: 'stairs', label: '階段', rect: [8, 14.4, 3.6, 2.1] },
-    { wing: 'west', floor: 1, kind: 'shop', shop: 'crepe', label: null, rect: [11.8, 14.4, 2.8, 2.1] },
+    { wing: 'west', floor: 1, kind: 'stairs', label: '階段', up: 'east', rect: [6.9, 14.4, 3.85, 2.1] },
+    { wing: 'west', floor: 1, kind: 'shop', shop: 'crepe', label: null, rect: [11.1, 14.4, 3.5, 2.1] }, // 계단의 위쪽 절반 아래에 있다
     { wing: 'west', floor: 1, kind: 'shop', shop: 'umigohan', label: '屋台村', rect: [4.6, 16.5, 20, 5.5] },
     { wing: 'west', floor: 2, kind: 'vacant', label: '201号', rect: [4, 0, 20.6, 7.7] },
-    { wing: 'west', floor: 2, kind: 'vacant', label: '201号', part: true, rect: [16.9, 7.7, 7.7, 5.8] },
-    { wing: 'west', floor: 2, kind: 'vacant', label: '202号', rect: [16.9, 13.5, 7.7, 2.9] },
-    { wing: 'west', floor: 2, kind: 'stairs', label: '階段', rect: [8, 14.4, 3.6, 2.1] },
+    { wing: 'west', floor: 2, kind: 'vacant', label: '201号', part: true, rect: [16.9, 7.7, 7.7, 2.9] },
+    { wing: 'west', floor: 2, kind: 'vacant', label: '202号', rect: [16.9, 10.6, 7.7, 3.8] },
+    { wing: 'west', floor: 2, kind: 'staff', label: '倉庫', rect: [16.9, 14.4, 7.7, 2.1] },
+    { wing: 'west', floor: 2, kind: 'stairs', label: '階段', up: 'east', rect: [6.9, 14.4, 7.7, 2.1] },
+    { wing: 'west', floor: 2, kind: 'passage', label: '通路', rect: [4, 7.7, 12.9, 2.5] },
+    { wing: 'west', floor: 2, kind: 'passage', label: '通路', part: true, rect: [14.6, 10.2, 2.3, 6.3] },
     { wing: 'main', floor: 1, kind: 'staff', label: '魚健(卸売)', rect: [0, 0, 6.1, 12.2] },
     { wing: 'main', floor: 1, kind: 'shop', shop: 'fuwafuwa', label: null, rect: [6.1, 0, 12.2, 12.2] },
-    { wing: 'main', floor: 1, kind: 'shop', shop: 'gotetsu', label: null, rect: [0, 15.2, 12, 3.1] },
-    { wing: 'main', floor: 1, kind: 'shop', shop: 'tsuboimo', label: null, rect: [12.4, 15.2, 5.9, 2.1] },
+    { wing: 'main', floor: 1, kind: 'shop', shop: 'gotetsu', label: null, rect: [0, 16.1, 12, 2.4] },
+    { wing: 'main', floor: 1, kind: 'shop', shop: 'gotetsu', label: null, part: true, rect: [0, 18.5, 8, 1.3] }, // 배치도의 붉은 테두리 중 남동쪽 모서리는 계단 자리다
+    { wing: 'main', floor: 1, kind: 'shop', shop: 'tsuboimo', label: null, rect: [12.4, 16, 5.9, 2.3] },
+    { wing: 'main', floor: 1, kind: 'stairs', label: '階段', up: 'west', rect: [8, 18.5, 4, 1.3] }, // 실제는 남쪽 난간이 둥글게 벌어진다
+    { wing: 'main', floor: 1, kind: 'stairs', label: '階段', up: 'turn', rect: [-2.75, 6.2, 2.5, 5.7] },
     { wing: 'main', floor: 2, kind: 'shop', shop: 'fuwafuwa', label: null, rect: [0, 0, 12.7, 12.2] },
     { wing: 'main', floor: 2, kind: 'shop', shop: 'fuwafuwa', label: null, part: true, rect: [0, 12.2, 6.3, 6.1] },
+    { wing: 'main', floor: 2, kind: 'passage', label: null, rect: [6.3, 12.2, 1.4, 6.3] },
+    { wing: 'main', floor: 2, kind: 'passage', label: null, part: true, rect: [6.3, 18.5, 1.7, 1.3] },
+    { wing: 'main', floor: 2, kind: 'stairs', label: '階段', up: 'west', rect: [8, 18.5, 4, 1.3] },
+    { wing: 'main', floor: 2, kind: 'stairs', label: '階段', up: 'turn', rect: [-2.75, 6.2, 2.5, 5.7] },
   ],
 };
 

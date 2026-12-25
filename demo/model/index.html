@@ -25,7 +25,7 @@
     .m-in { display: grid; gap: 32px; max-width: 1200px; margin: 0 auto; align-items: center; }
     @media (min-width: 960px) { .m-set:not(.side) .m-in { grid-template-columns: minmax(0, 1fr) 260px; } }
     .m-host { min-width: 0; aspect-ratio: 1.12; }
-    .m-host.flat { aspect-ratio: 1.5; }
+    .m-host.one { aspect-ratio: 1.5; }
     .m-one ul { margin: 0; padding: 0; list-style: none; }
     .m-one li button { width: 100%; min-height: 44px; padding: 8px 0; border: 0; border-top: 1px solid color-mix(in srgb, var(--i) 18%, transparent); background: none; color: inherit; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
     .m-one li button:hover, .m-one li button.on { color: var(--h); }
@@ -60,7 +60,7 @@
       models = [];
       const keys = at.t === 'all' ? Object.keys(DEFS) : [at.t];
       document.getElementById('set').classList.toggle('side', at.t === 'all');
-      document.getElementById('set').innerHTML = keys.map((k) => { const d = DEFS[k]; return `<section class="m-one" aria-label="${d.name}案" style="--b:${d.b};--i:${d.i};--h:${d.h}"><div class="m-in"><div class="m-host${d.stack ? '' : ' flat'}" id="h-${k}"></div><ul>${shops.map((s) => `<li><button type="button" data-id="${esc(s.id)}">${no(s)}　${esc(s.name)}<small>${esc(wingName(s.wing))}</small></button></li>`).join('')}</ul></div></section>`; }).join('');
+      document.getElementById('set').innerHTML = keys.map((k) => { const d = DEFS[k]; return `<section class="m-one" aria-label="${d.name}案" style="--b:${d.b};--i:${d.i};--h:${d.h}"><div class="m-in"><div class="m-host${d.stack ? '' : ' one'}" id="h-${k}"></div><ul>${shops.map((s) => `<li><button type="button" data-id="${esc(s.id)}">${no(s)}　${esc(s.name)}<small>${esc(wingName(s.wing))}</small></button></li>`).join('')}</ul></div></section>`; }).join('');
       const { mountBuilding3d } = await import('../../building3d.js');
       for (const k of keys) {
         const d = DEFS[k], host = document.getElementById(`h-${k}`), rows = [...host.nextElementSibling.querySelectorAll('button')];

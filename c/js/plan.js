@@ -84,11 +84,11 @@ export function planSvg(f, d, width, { selId = '', only, still = false } = {}) {
       const box = `<path class="u-box" d="${outline(u.rects)}"/>`;
       const cx = x + uw / 2;
       const cy = y + uh / 2;
-      if (u.kind === 'court' || u.kind === 'stairs' || u.kind === 'staff') {
+      if (u.kind === 'court' || u.kind === 'stairs' || u.kind === 'staff' || u.kind === 'passage') {
         const L = u.label && fit(u.label, '', uw, uh, [12, 11, 10]);
         const tall = u.label && !L && uh > uw * 2;
         const label = tall ? `<text class="a-name" x="${cx}" y="${cy}" writing-mode="vertical-rl" text-anchor="middle" dominant-baseline="central" style="font-size:12px">${esc(u.label)}</text>` : L ? labelSvg(L, cx, cy, 'a-name') : '';
-        return `<g class="area is-${u.kind}" aria-hidden="true"><rect x="${x}" y="${y}" width="${uw}" height="${uh}"/>${label}</g>`;
+        return `<g class="area is-${u.kind}" aria-hidden="true"><path class="a-box" d="${outline(u.rects)}"/>${label}</g>`;
       }
       if (u.kind === 'vacant') {
         const v = tenant.spaces.find((s) => s.wing === u.wing && s.floor === u.floor && s.name === u.label);

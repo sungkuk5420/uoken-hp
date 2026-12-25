@@ -19,7 +19,8 @@ const fromHash = () => {
 let sel = fromHash();
 let model = null; // 3D 모형. 뜨지 않으면 null 이고 아래의 입체 그림과 평면도가 보인다
 
-const HEIGHT = { shop: 2.6, vacant: 2.6, staff: 2.6, stairs: 1.2, court: 0.1 };
+const heightOf = (u) => (u.kind === 'stairs' && u.floor > nums[0] ? HEIGHT.passage : HEIGHT[u.kind]); // 위층의 계단은 내려가는 자리라 바닥만 그린다
+const HEIGHT = { shop: 2.6, vacant: 2.6, staff: 2.6, stairs: 1.2, court: 0.1, passage: 0.1 };
 const block = (u) => {
   const [x, y, w, d] = bounds(u);
   const pts = outline(u);
@@ -32,7 +33,7 @@ const block = (u) => {
   const top = u.rects.length > 1 ? `<i class="top ell" style="${clip(u)}">${edgeSvg(u)}</i>` : '<i class="top"></i>';
   const pin = `--px:${u.rect[0] - x + u.rect[2] / 2};--py:${u.rect[1] - y + u.rect[3] / 2}`;
   const s = u.kind === 'shop' ? shops.find((v) => v.id === u.shop) : null;
-  return `<div class="blk k-${u.kind}${s?.paused ? ' paused' : ''}"${s ? ` data-shop="${esc(s.id)}"` : ''} style="--x:${x};--y:${y};--w:${w};--d:${d};--h:${HEIGHT[u.kind]}">
+  return `<div class="blk k-${u.kind}${s?.paused ? ' paused' : ''}"${s ? ` data-shop="${esc(s.id)}"` : ''} style="--x:${x};--y:${y};--w:${w};--d:${d};--h:${heightOf(u)}">
     ${top}${walls}${s ? `<b class="pin" style="${pin}">${shopNo(s.id)}</b>` : u.kind === 'vacant' ? `<b class="pin vac" style="${pin}">${esc(u.label.replace(/号$/, ''))}</b>` : ''}</div>`;
 };
 $('tower').innerHTML = floors.map((f, z) => `

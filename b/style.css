@@ -352,8 +352,9 @@ html:has(.menu[open]) { overflow: hidden; }
 .edge .d { stroke: rgb(241 238 230 / .7); stroke-width: 1px; stroke-dasharray: 3 3; }
 .c-in { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
 .cell > .c-n, .cell > .c-t { position: relative; }
-.wing .k-staff, .wing .k-court, .wing .k-stairs { font-weight: 500; font-size: 11px; color: var(--sub); }
+.wing .k-staff, .wing .k-court, .wing .k-passage, .wing .k-stairs { font-weight: 500; font-size: 11px; color: var(--sub); }
 .k-staff { background: #22343f; }
+.k-passage { background: rgb(241 238 230 / .1); }
 .k-stairs { background: repeating-linear-gradient(90deg, rgb(241 238 230 / .3) 0 1px, transparent 1px 6px); }
 .wing .k-stairs { padding: 0; }
 .wing .k-stairs .c-t { padding: 0 2px; background: var(--bg); }
@@ -680,7 +681,7 @@ html:has(.menu[open]) { overflow: hidden; }
 .fl-scene { display: grid; gap: 20px; min-width: 0; }
 .fl-panel { min-width: 0; }
 /* 3D 건축 모형(model.js). data-model: wait 는 자리만 잡고, on 은 모형, off 는 원래 그림 */
-.model { min-width: 0; width: 100%; aspect-ratio: 1.12; }
+.model { min-width: 0; width: 100%; aspect-ratio: 1.12; max-height: calc(100svh - 84px); } /* 눕힌 스마트폰에서도 위쪽 띠 아래에 다 들어오게 */
 .model .b3d-t.out { text-shadow: 0 0 2px var(--bg), 0 0 5px var(--bg), 0 0 9px var(--bg); } /* 칸 밖으로 뺀 이름이 밝은 바닥에 걸쳐도 읽히게 */
 @media (max-width: 767px) { .model { width: calc(100% + var(--pad) * 2); margin-inline: calc(var(--pad) * -1); } }
 [data-model="off"] .model, [data-model="wait"] :is(.tower-wrap, .fl-plan), [data-model="on"] :is(.tower-wrap, .fl-plan) { display: none; }
@@ -689,7 +690,7 @@ html:has(.menu[open]) { overflow: hidden; }
 [data-model="on"] .tower-note { margin-top: -46px; pointer-events: none; }
 /* PC 는 첫 화면에 모형 전체와 층 단추까지 들어오게 한다. 298px = 위쪽 띠 28 + 낮은 머리 132 + 위 여백 24 + 단추와 사이 114 */
 @media (min-width: 1024px) {
-  .fl-scene .model { aspect-ratio: 1.04; max-height: max(420px, calc(100svh - var(--hd) - 298px)); }
+  .fl-scene .model { aspect-ratio: 1.04; max-height: max(min(420px, 100svh - 84px), 100svh - var(--hd) - 298px); }
   .fl-scene { gap: 14px; }
   [data-model="on"] .tower-note { margin-top: -40px; }
   .page-head.is-low { grid-template: "title kicker" auto "title lead" auto / minmax(0, 7fr) minmax(0, 5fr); row-gap: 4px; padding: 28px 0 24px; align-items: end; }
@@ -699,6 +700,8 @@ html:has(.menu[open]) { overflow: hidden; }
   .page-head.is-low + .fl { padding-top: 24px; }
   .page-head.is-low + .fl > .fl-panel { padding-top: 16px; }
 }
+/* 안내가 「向きを戻す」 단추에 닿는 폭에서는 단추 아래로 내린다 */
+@media (max-width: 374px), (min-width: 1024px) and (max-width: 1239px) { [data-model="on"] .tower-note { margin-top: 0; } }
 /* 입체 층판. --u 가 1m 의 크기(px)이고, 모든 칸은 배치도의 m 값 × --u 로 놓인다 */
 .tower-wrap { position: relative; height: 400px; overflow: hidden; --u: min(6.3px, 1.6vw); --gap: 25; }
 .tower {
@@ -723,7 +726,7 @@ html:has(.menu[open]) { overflow: hidden; }
 .blk .front { left: calc(var(--fx) * var(--u)); width: calc(var(--len) * var(--u)); top: calc(var(--fy) * var(--u) - var(--hh)); height: var(--hh); transform-origin: bottom; transform: rotateX(-90deg); background: var(--f); border: 1px solid var(--b); }
 .blk .side { left: calc(var(--fx) * var(--u)); top: calc(var(--fy) * var(--u)); height: calc(var(--len) * var(--u)); width: var(--hh); transform-origin: left; transform: rotateY(-90deg); background: var(--s); border: 1px solid var(--b); }
 .sel .blk { --t: #2c4250; --f: #223744; --s: #1b2e3a; }
-.sel .k-court { --t: #14303b; }
+.sel :is(.k-court, .k-passage) { --t: #14303b; }
 .sel .k-shop { --t: #f1eee6; --f: #c9c6bd; --s: #a5a49e; --b: #0b1620; background: none; }
 .sel .k-shop.paused { --t: #6f828d; --f: #566772; --s: #475661; }
 .sel .k-vacant { --t: rgb(241 238 230 / .08); --f: rgb(241 238 230 / .05); --s: rgb(241 238 230 / .03); --b: rgb(241 238 230 / .75); }
@@ -773,7 +776,7 @@ html:has(.menu[open]) { overflow: hidden; }
 @media (max-width: 767px) {
   .fl-plan { aspect-ratio: auto; display: grid; gap: 44px; }
   .fl-plan .wing { position: relative; left: auto; width: 100%; height: auto; aspect-ratio: var(--r); }
-  .fl-plan .wing[data-wing="main"] { width: 74.4%; } /* 18.3m / 24.6m: 西館과 같은 축척 */
+  .fl-plan .wing[data-wing="main"] { width: 74.4%; margin-left: 11.2%; } /* 18.3m / 24.6m: 西館과 같은 축척. 왼쪽은 건물 밖 계단(2.75m) 자리 */
 }
 .fl-wing { margin-top: 52px; }
 .fl-wing .fl-shops { margin-top: 14px; }

@@ -234,7 +234,7 @@ h2 { margin: 0; font-size: clamp(28px, 3.2vw, 40px); line-height: 1.4; letter-sp
 #floor-list { border-top: 1px solid var(--line); }
 /* 3D 모형의 자리. 상자가 넓어도 모형은 안에 맞춰 선다. 낮은 화면에서는 한 번에 다 보이게 높이를 묶는다 */
 .building { position: relative; }
-.model { aspect-ratio: 1.07; min-width: 100%; max-height: max(480px, calc(100vh - 170px)); }
+.model { aspect-ratio: 1.07; min-width: 100%; max-height: max(min(480px, 100svh - 84px), 100svh - 170px); }
 /* 가리킨 점포의 이름표. 목록의 짚은 줄과 같은 남색 */
 .b3d:not(.narrow) .b3d-t small { font-size: 12px; }
 .b3d span.b3d-chip { padding: 5px 12px; background: var(--ai) !important; letter-spacing: .06em; }
