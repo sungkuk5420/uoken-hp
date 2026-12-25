@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>お問い合わせ｜潮さい市場</title>
+<meta name="description" content="潮さい市場へのお問い合わせ。お電話、メール、フォームの窓口をご案内します。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
+<script type="module" src="contact.js" blocking="render"></script>
+</head>
+<body>
+<noscript><p>このページの表示には JavaScript を有効にしてください。</p></noscript>
+<main id="main" class="pb">
+  <div class="wrap">
+    <header class="page-head">
+      <span class="kicker">Contact</span>
+      <h1 class="display">お問い合わせ</h1>
+      <p class="lead">施設や店舗について、出店のご相談、取材のご依頼はこちらから。</p>
+    </header>
+    <div class="contact-grid">
+      <aside class="direct" id="direct" aria-label="お電話・メール"></aside>
+      <div>
+        <h2 class="h3 form-title">フォームでのお問い合わせ</h2>
+        <ol class="steps-bar" id="bar">
+          <li data-s="input"><span class="serif">1</span>入力</li>
+          <li data-s="confirm"><span class="serif">2</span>確認</li>
+          <li data-s="done"><span class="serif">3</span>完了</li>
+        </ol>
+        <div id="stage" tabindex="-1"></div>
+      </div>
+    </div>
+  </div>
+  <section class="section rail-sec contact-sec" aria-labelledby="ct-shops">
+    <div class="wrap two">
+      <div><span class="kicker">Shops</span><h2 class="h2" id="ct-shops">店舗への<br>お問い合わせ</h2>
+        <p class="sub" style="margin-top:16px">定休日など、お店のことは各店舗へ直接お問い合わせください。</p></div>
+      <ul class="tel-list" id="tels"></ul>
+    </div>
+  </section>
+  <section class="section contact-sec" aria-labelledby="ct-op" style="padding-bottom:0">
+    <div class="wrap two">
+      <div><span class="kicker">Operator</span><h2 class="h2" id="ct-op">運営者</h2></div>
+      <dl class="facts" id="op"></dl>
+    </div>
+  </section>
+</main>
+</body>
+</html>

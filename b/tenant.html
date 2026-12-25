@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>出店のご案内｜潮さい市場</title>
+<meta name="description" content="沼津港の潮さい市場への出店をお考えの方へ。空き区画とご相談の窓口をご案内します。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
+<script type="module" src="tenant.js" blocking="render"></script>
+</head>
+<body>
+<noscript><p>このページの表示には JavaScript を有効にしてください。</p></noscript>
+<main id="main" class="pb">
+  <section class="hero tenant-hero" aria-labelledby="t-title">
+    <div class="hero-media"><img class="hero-img" id="t-img" alt="" width="1600" height="1067" decoding="async"><div class="hero-shade"></div></div>
+    <div class="hero-in wrap">
+      <span class="kicker">For tenants</span>
+      <h1 class="display" id="t-title" style="margin-top:12px">出店のご案内</h1>
+      <p class="hero-lead lead" id="t-lead"></p>
+      <p style="margin-top:28px"><a class="btn" href="contact.html?topic=出店のご相談">出店について相談する</a></p>
+    </div>
+  </section>
+  <section class="pending" aria-label="募集の条件について">
+    <div class="wrap"><p id="t-pending"></p></div>
+  </section>
+  <section class="section" aria-labelledby="pt-title">
+    <div class="wrap">
+      <div class="sec-head rv"><span class="kicker">About</span><h2 class="h2" id="pt-title">どんな場所か</h2></div>
+      <ol class="points" id="points"></ol>
+    </div>
+  </section>
+  <section class="section rail-sec" aria-labelledby="sp-title">
+    <div class="wrap two">
+      <div class="rv"><span class="kicker">Spaces</span><h2 class="h2" id="sp-title">空き区画</h2>
+        <p class="sub" style="margin-top:16px" id="sp-note"></p></div>
+      <div class="rv">
+        <div id="sp-map"></div>
+        <table class="spaces" id="spaces"></table>
+      </div>
+    </div>
+  </section>
+  <section class="section" aria-labelledby="in-title">
+    <div class="wrap two">
+      <div class="rv"><span class="kicker">Shops</span><h2 class="h2" id="in-title">入っているお店</h2>
+        <p style="margin-top:24px"><a class="go" href="floor.html">フロアガイド</a></p></div>
+      <ul class="tel-list rv" id="tenants"></ul>
+    </div>
+  </section>
+  <div id="more"></div>
+  <section class="section inv" aria-labelledby="cta-title">
+    <div class="wrap cta rv">
+      <div><h2 class="h2" id="cta-title">まずは、お話を<br>聞かせてください。</h2>
+        <p class="sub" style="margin-top:16px">業種とご希望をお知らせください。お電話でもご相談いただけます。</p>
+        <p class="tel-big" id="t-tel"></p></div>
+      <a class="btn" href="contact.html?topic=出店のご相談">出店について相談する</a>
+    </div>
+  </section>
+</main>
+</body>
+</html>

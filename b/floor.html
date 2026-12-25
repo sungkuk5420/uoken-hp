@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>フロアガイド｜潮さい市場</title>
+<meta name="description" content="潮さい市場(沼津港)のフロアガイド。西館と本館の1階・2階にある店舗の場所を、立体図と平面図でご案内します。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="floor.js" blocking="render"></script>
+</head>
+<body>
+<noscript><p>このページの表示には JavaScript を有効にしてください。</p></noscript>
+<main id="main" class="pb">
+  <div class="wrap">
+    <header class="page-head">
+      <span class="kicker">Floor guide</span>
+      <h1 class="display">フロアガイド</h1>
+      <p class="lead">西館と本館、2つの建物が東西に並んでいます。階を選ぶと、その階の配置とお店が表示されます。</p>
+    </header>
+    <div class="fl">
+      <div class="fl-scene">
+        <div class="tower-wrap" aria-hidden="true"><div class="tower" id="tower"></div></div>
+        <p class="tower-note" aria-hidden="true">番号は、お店の一覧の番号と同じです。</p>
+        <div class="fl-tabs" role="tablist" aria-label="階を選ぶ" id="tabs"></div>
+      </div>
+      <div class="fl-panel" role="tabpanel" id="panel" tabindex="0"></div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

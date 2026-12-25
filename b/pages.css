@@ -1,0 +1,178 @@
+/* 안쪽 여덟 페이지(점포·공지·오시는 길·시설·출점·문의)에만 쓰는 스타일. 색·글꼴·간격은 style.css 의 변수를 쓴다 */
+
+/* 사진 설명 */
+.cap { margin-top: 12px; font-size: 13px; color: var(--sub); }
+.ph-note { position: absolute; right: 0; bottom: 0; padding: 4px 10px; background: rgb(11 22 32 / .72); color: #f1eee6; font-size: 12px; line-height: 1.6; }
+/* 사진을 못 읽어 이름 면이 보일 때는 "이미지 사진" 표시도 지운다 */
+.ph:has(img[hidden]) .ph-note { display: none; }
+
+/* 마지막 구역에 바탕색이 있으면 꼬리말 앞의 빈 띠를 없앤다 */
+.pb:has(> .section:last-child:is(.rail-sec, .inv)) { padding-bottom: 0; }
+.sec-head > .go { justify-self: start; }
+
+/* 표지 글과 구역 제목 사이 */
+.two .kicker, .addr .kicker { margin-bottom: 14px; }
+
+/* 긴 제목이 왼쪽 칸을 밀어내지 않게 한다 */
+@media (min-width: 1024px) { .two { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+
+/* 큰 전화번호 */
+.tel-big { display: grid; gap: 4px; justify-items: start; }
+.tel-big a { display: inline-flex; align-items: center; min-height: 48px; font-family: var(--serif); font-size: clamp(34px, 2.6vw + 14px, 48px); line-height: 1.1; letter-spacing: 0; text-decoration: none; white-space: nowrap; font-feature-settings: normal; }
+.tel-big a:hover { text-decoration: underline; }
+.tel-big small { font-size: 13px; color: var(--sub); }
+
+/* ===== 점포 목록 ===== */
+.filters { grid-template-columns: 1fr; }
+@media (max-width: 767px) {
+  .filters { gap: 8px; }
+  .filter-row { gap: 6px; }
+  .filter-row > .lbl { width: 4.6em; letter-spacing: .04em; }
+  .filter-row .chip { padding: 0 11px; }
+}
+@media (min-width: 768px) {
+  .filters { display: flex; flex-wrap: wrap; gap: 14px 32px; }
+  .filter-row > .lbl { width: auto; margin-right: 6px; }
+  .filters .toggle { margin-left: auto; }
+}
+.list-bar { display: grid; }
+.list-bar .result-count { padding-bottom: 4px; }
+.list-note { padding-bottom: 20px; font-size: 13px; line-height: 1.7; color: var(--sub); }
+@media (min-width: 1024px) {
+  .list-bar { grid-template-columns: auto 1fr; gap: 40px; align-items: baseline; }
+  .list-bar .result-count { padding-bottom: 18px; }
+  .list-note { justify-self: end; }
+}
+.row-name small { display: block; margin-top: 2px; font-size: 13px; font-weight: 500; line-height: 1.6; color: var(--sub); }
+.row-time { display: grid; }
+.row-hours { order: -1; font-family: var(--serif); font-size: 18px; line-height: 1.4; font-feature-settings: normal; }
+.shop-row.is-paused .ph img { filter: grayscale(1) brightness(.62); }
+.shop-row.is-paused .row-name { color: var(--sub); }
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .shop-row > a { grid-template-columns: 132px minmax(0, 1fr) 260px 200px 40px; padding: 24px 0; }
+  .shop-row .row-meta .f { font-size: 36px; white-space: nowrap; }
+  .shop-row .row-time { grid-column: 4; grid-row: 1; gap: 2px; }
+  .shop-row .row-st { grid-area: auto; }
+  .shop-row .row-hours { font-size: 24px; }
+}
+/* 1024〜1279px: 다른 칸을 줄여 점포 이름이 낱말 중간에서 끊기지 않는 폭을 지킨다 */
+@media (min-width: 1024px) and (max-width: 1279px) and (hover: hover) and (pointer: fine) {
+  .shop-row > a { grid-template-columns: 100px minmax(0, 1fr) 190px 150px 24px; gap: 24px; }
+  .shop-row .row-meta .f { font-size: 30px; }
+}
+.peek-i { position: absolute; inset: 0; }
+
+/* ===== 점포 상세 ===== */
+.crumb li { display: flex; align-items: center; }
+.shop-title { margin-top: 10px; overflow-wrap: anywhere; }
+@media (min-width: 1024px) {
+  .shop-hero { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* 왼쪽 글이 다른 구역의 왼쪽 선과 맞는다(% 는 화면 절반) */
+  .shop-hero-in { padding-left: max(var(--pad), calc(100% - 680px + var(--pad))); padding-right: 48px; }
+  .shop-title { font-size: clamp(2.5rem, 4vw, 4rem); }
+}
+.shop-sub { margin-top: 10px; color: var(--sub); font-weight: 500; }
+.shop-act { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.pause-note { margin-top: 24px; padding: 18px 20px; border: 1px solid var(--line); border-left: 3px solid var(--accent); max-width: 30em; }
+@media (max-width: 1023px) { .shop-hero:has(.pause-note) .shop-hero-in { padding-bottom: 48px; } }
+.pause-note p:first-child { font-size: 18px; font-weight: 700; }
+.pause-note p + p { font-size: 14px; color: var(--sub); }
+.hours-big { margin: 14px 0 12px; font-family: var(--serif); font-size: clamp(56px, 6vw, 92px); line-height: 1; letter-spacing: -.01em; white-space: nowrap; font-feature-settings: normal; }
+.hours-big span { margin: 0 .12em; color: var(--sub); }
+.facts dd { min-width: 0; overflow-wrap: anywhere; }
+.facts a { display: inline-block; padding-block: 8px; margin-block: -8px; }
+@media (max-width: 767px) { .facts > div { grid-template-columns: 6.5em 1fr; } }
+
+/* 평면도: 실제 치수 비율의 두 건물. 칸의 글자는 상자가 넓을 때만 보인다 */
+.loc-list { display: grid; gap: 40px; }
+.loc { margin: 0; container-type: inline-size; }
+.loc-map { position: relative; width: 100%; }
+.loc .wing { position: absolute; top: 0; opacity: 1; transform: none; background: transparent; border: 1px solid rgb(241 238 230 / .34); }
+.loc .wing-name { position: absolute; left: 0; top: auto; bottom: -26px; font-family: var(--sans); font-size: 13px; font-weight: 700; line-height: 1.4; color: var(--sub); }
+.loc .cell { position: absolute; display: grid; place-items: center; padding: 2px; overflow: hidden; background: var(--bg2); border: 1px solid rgb(241 238 230 / .2); outline: 0; color: var(--sub); font-size: 11px; font-weight: 500; line-height: 1.25; text-align: center; opacity: 1; }
+.loc .edge .e { stroke: rgb(241 238 230 / .2); }
+.loc .edge .d { display: none; }
+.loc .cell.here .edge .e { display: none; }
+.loc-vacant .edge .e { stroke: var(--bg2); }
+.loc .k-court { background: transparent; border-style: dashed; }
+.loc .k-staff { background: rgb(241 238 230 / .05); }
+.loc .k-stairs { background: repeating-linear-gradient(90deg, rgb(241 238 230 / .22) 0 1px, var(--bg) 1px 5px); }
+.loc .k-stairs .c-t { padding: 0 3px; background: var(--bg); }
+.loc .c-n { display: none; } /* 번호는 フロアガイド 의 목록과 짝이라 여기서는 쓰지 않는다 */
+.loc .cell.tiny .c-t { display: block; }
+.loc .cell.tiny.paused { padding: 0; font-size: 9px; letter-spacing: 0; }
+.loc .cell.here, .loc-vacant .cell.k-vacant { background: var(--paper); border-color: var(--paper); color: var(--bg); font-weight: 700; }
+.loc-vacant .cell.k-vacant { border-color: var(--bg2); }
+.loc-vacant .k-shop { background: rgb(241 238 230 / .05); }
+.loc figcaption { display: flex; align-items: center; gap: 10px; margin-top: 44px; font-size: 14px; font-weight: 500; }
+.loc figcaption .serif { font-size: 22px; line-height: 1; }
+.loc figcaption i { width: 14px; height: 14px; background: var(--paper); }
+@container (max-width: 559px) {
+  .loc .cell { font-size: 10px; padding: 0; }
+  .loc .k-court { font-size: 9px; letter-spacing: 0; }
+  .loc .cell.k-shop .c-t, .loc .cell.k-staff .c-t { display: none; }
+}
+@container (max-width: 479px) { .loc .flat .c-v { display: none; } } /* 낮은 칸은 「202号」만. 빈 구획이라는 것은 표에 있다 */
+.loc-vacant { margin-bottom: 40px; }
+.loc-vacant figcaption { color: var(--sub); }
+
+/* ===== 오시는 길 ===== */
+.addr address { margin-top: 20px; font-style: normal; display: grid; gap: 14px; }
+.addr-name { font-size: 20px; font-weight: 700; }
+.addr address a { display: inline-block; padding-block: 8px; margin-block: -8px; }
+#map-link { margin-top: 24px; }
+.gmap { background: var(--bg2); aspect-ratio: 4 / 5; }
+.gmap iframe { display: block; width: 100%; height: 100%; border: 0; }
+@media (min-width: 768px) { .gmap { aspect-ratio: 16 / 10; } }
+
+.way .tx { text-wrap: balance; }
+.way .tx span { white-space: nowrap; }
+
+/* ===== 시설 안내 ===== */
+.svc > div { align-content: start; }
+figure.about-photo { aspect-ratio: auto; }
+figure.about-photo .ph { aspect-ratio: 4 / 5; }
+.wing-list { border-top: 1px solid var(--line); }
+.wing-list li { display: grid; gap: 8px; padding: 28px 0; border-bottom: 1px solid var(--line); }
+.wing-list h3 { font-size: clamp(22px, 1.2vw + 16px, 32px); font-weight: 900; }
+@media (min-width: 768px) { .wing-list li { grid-template-columns: 140px 1fr; gap: 32px; align-items: baseline; } }
+#hours th a { padding: 10px 0; margin-block: -10px; line-height: 1.5; }
+.hours-tbl tbody th .sub { display: block; }
+.hours-tbl .off { color: var(--sub); white-space: nowrap; }
+.hours-tbl .tel { white-space: nowrap; padding-right: 0; }
+.hours-tbl .tel a { min-height: 44px; font-weight: 500; }
+@media (max-width: 767px) {
+  .hours-tbl { font-size: 14px; }
+  .hours-tbl th, .hours-tbl td { padding-right: 10px; }
+  .hours-tbl td.t { font-size: 16px; }
+}
+
+/* ===== 출점 안내 ===== */
+.tenant-hero .kicker { color: var(--ink); }
+.pending { background: var(--paper); color: var(--bg); }
+.pending p { padding: 24px 0; font-size: clamp(16px, .5vw + 14px, 20px); font-weight: 700; line-height: 1.7; }
+.cta .tel-big { margin-top: 24px; }
+
+/* ===== 문의 ===== */
+.contact-grid { display: grid; gap: 56px; padding: 48px 0 clamp(64px, 10vw, 144px); }
+.contact-grid > * { min-width: 0; }
+.direct { display: grid; gap: 14px; align-content: start; }
+.direct-mail a { display: inline-flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
+.form-title { margin-bottom: 16px; }
+@media (min-width: 1024px) {
+  .contact-grid { grid-template-columns: minmax(0, 720px) minmax(290px, 1fr); gap: clamp(48px, 6.6vw, 96px); padding-top: 72px; }
+  .direct { grid-column: 2; grid-row: 1; position: sticky; top: calc(var(--hd) + 32px); align-self: start; padding-left: 40px; border-left: 1px solid var(--line); }
+}
+.contact-sec .kicker { margin-bottom: 14px; }
+.tel-list { border-top: 1px solid var(--line); }
+.tel-list li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.tel-list .nm { font-weight: 700; }
+.tel-list .nm a { display: inline-block; padding-block: 6px; text-decoration: none; }
+.tel-list .nm a:hover { text-decoration: underline; }
+.tel-list .nm small { display: block; font-size: 13px; font-weight: 400; color: var(--sub); }
+.tel-list .no a { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--serif); font-size: 24px; letter-spacing: 0; text-decoration: none; font-feature-settings: normal; }
+.tel-list .no a:hover { text-decoration: underline; }
+@media (max-width: 767px) { #op > div { grid-template-columns: 4em 1fr; gap: 12px; } }
+
+/* ===== 공지 ===== */
+.article-body p { max-width: 38em; }

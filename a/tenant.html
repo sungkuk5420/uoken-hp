@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>出店のご案内｜潮さい市場</title>
+  <meta name="description" content="潮さい市場への出店をお考えの方へ。募集区画とお問い合わせ先。">
+  <!-- 시안 단계라 검색에 걸리지 않게 한다. 공개할 때 지운다. -->
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d3b5c'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23f3f0e8' font-family='serif'%3E潮%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body data-page="tenant">
+  <a class="skip" href="#main">本文へ</a>
+  <p class="draft">デザイン案　写真はイメージです(実際の店舗・商品の写真ではありません)</p>
+  <header class="top" id="top"></header>
+
+  <main id="main">
+    <ol class="crumb"><li><a href="index.html">トップ</a></li><li>出店のご案内</li></ol>
+    <header class="page-head">
+      <p class="label">06<i>For tenants</i></p>
+      <h1>出店のご案内</h1>
+      <p class="lede"><span id="lead"></span></p>
+      <p class="pending" id="pending"></p>
+    </header>
+    <section class="sec">
+      <header><h2><span class="word">潮さい市場の</span>特長</h2></header>
+      <ul class="points" id="points"></ul>
+    </section>
+    <section class="sec">
+      <header><h2>募集区画</h2></header>
+      <div>
+        <table>
+          <thead id="spaces-head"></thead>
+          <tbody id="spaces"></tbody>
+        </table>
+        <div class="building" id="building"></div>
+        <p class="note">配置図をもとにした略図です。上の段が2階で、号数のある白い区画が空き区画、色のついた区画は店舗、灰色は関係者用の区画です。区画の大きさはおおよそです。</p>
+        <a class="more" href="floor.html">フロアガイドで場所を見る</a>
+      </div>
+    </section>
+    <!-- 아래 두 절은 data.js 에 내용이 들어오면 보인다 -->
+    <section class="sec" id="support-sec" hidden>
+      <header><h2>出店後のサポート</h2></header>
+      <ul class="points" id="support"></ul>
+    </section>
+    <section class="sec" id="steps-sec" hidden>
+      <header><h2>開店までの流れ</h2></header>
+      <ol class="points" id="steps"></ol>
+    </section>
+    <section class="band">
+      <h2>まずは、ご相談ください。</h2>
+      <p>業種とご希望の広さをお知らせください。</p>
+      <p id="tenant-contact"></p>
+      <a class="more" href="contact.html?topic=出店のご相談">出店のご相談はこちら</a>
+    </section>
+  </main>
+
+  <footer id="foot"></footer>
+  <script type="module" src="site.js"></script>
+</body>
+</html>

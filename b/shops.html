@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ショップ｜潮さい市場</title>
+<meta name="description" content="沼津港の潮さい市場にあるお店の一覧。分類、建物、階、いま営業しているかで絞り込めます。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
+<script type="module" src="shops.js" blocking="render"></script>
+</head>
+<body>
+<noscript><p>このページの表示には JavaScript を有効にしてください。</p></noscript>
+<main id="main" class="pb">
+  <div class="wrap">
+    <header class="page-head">
+      <span class="kicker">Shops</span>
+      <h1 class="display">ショップ</h1>
+      <p class="lead">西館と本館の2つの建物に、食事、スイーツ、体験のお店があります。</p>
+    </header>
+    <div class="filters" role="group" aria-label="絞り込み">
+      <div class="filter-row" role="group" aria-labelledby="f-cat"><span class="lbl" id="f-cat">分類</span><span id="cats" style="display:contents"></span></div>
+      <div class="filter-row" role="group" aria-labelledby="f-wing"><span class="lbl" id="f-wing">建物</span><span id="wings" style="display:contents"></span></div>
+      <div class="filter-row" role="group" aria-labelledby="f-floor"><span class="lbl" id="f-floor">フロア</span><span id="floors" style="display:contents"></span></div>
+      <label class="toggle"><input type="checkbox" id="only-open">営業中の店舗だけ</label>
+    </div>
+    <div class="list-bar">
+      <p class="result-count" id="count" aria-live="polite"></p>
+      <p class="list-note" id="note"></p>
+    </div>
+    <ul class="shop-list" id="list"></ul>
+  </div>
+  <div class="peek" id="peek" aria-hidden="true"></div>
+</main>
+</body>
+</html>

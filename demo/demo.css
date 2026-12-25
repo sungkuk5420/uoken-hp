@@ -1,0 +1,25 @@
+/* 데모 화면 공통. 색·글꼴 값은 ../site.css 의 변수를 쓴다 */
+.d-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 56px; padding: 0 20px; border-bottom: 1px solid var(--line); background: var(--paper); }
+.d-top a { font-family: var(--mincho); font-size: 17px; letter-spacing: .2em; }
+.d-top span { font-size: 11px; letter-spacing: .2em; color: var(--sub); }
+.d-wrap { max-width: 720px; margin: 0 auto; padding: 56px 20px 96px; }
+.d-wrap h1 { writing-mode: horizontal-tb; font-size: 30px; line-height: 1.6; letter-spacing: .12em; margin-bottom: 14px; }
+.d-wrap > p { color: var(--sub); font-size: 14px; }
+
+/* 데모 목록 */
+.d-list a { display: grid; grid-template-columns: 2.4em 1fr; gap: 4px 12px; padding: 26px 0; border-top: 1px solid var(--line); transition: padding .3s, background .3s; }
+.d-list li:last-child a { border-bottom: 1px solid var(--line); }
+.d-list a:hover { padding-left: 12px; background: var(--paper-2); }
+.d-list strong { font-family: var(--mincho); font-weight: 500; font-size: 22px; letter-spacing: .08em; }
+.d-list small { grid-column: 2; font-size: 13px; color: var(--sub); }
+
+/* 관리 앱 */
+.a-shop { padding: 22px 0; border-top: 1px solid var(--line); }
+.a-shop:last-child { border-bottom: 1px solid var(--line); }
+.a-shop h2 { font-size: 20px; letter-spacing: .08em; }
+.a-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; font-size: 14px; }
+.a-row button { width: 44px; height: 44px; border: 1px solid var(--line); background: none; color: var(--ink); font: inherit; font-size: 18px; cursor: pointer; }
+.a-row output { display: inline-block; min-width: 4.5em; text-align: center; }
+.a-row input { width: 22px; height: 22px; accent-color: var(--shu); }
+.a-row label { display: flex; align-items: center; justify-content: space-between; flex: 1; min-height: 48px; cursor: pointer; }
+.a-paused { margin: 12px 0 0; font-size: 14px; letter-spacing: .12em; color: var(--shu); }

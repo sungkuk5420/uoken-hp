@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>潮さい市場｜沼津港の海鮮丼・食堂・スイーツ</title>
+<meta name="description" content="潮さい市場は、静岡県沼津市千本港町(沼津港)の商業施設です。西館と本館に、海鮮丼、食堂、プリンとジェラート、壺焼き芋の店などが入っています。営業時間とフロアをご案内します。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<link rel="preload" as="image" href="../photos/hero.jpg" fetchpriority="high">
+<script type="module" src="home.js" blocking="render"></script>
+</head>
+<body class="is-home">
+<noscript><p>このページの表示には JavaScript を有効にしてください。</p></noscript>
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-media">
+      <img class="hero-img" src="../photos/hero.jpg" alt="" width="1600" height="1067" fetchpriority="high" decoding="async">
+      <div class="hero-shade"></div>
+    </div>
+    <div class="hero-in wrap">
+      <p class="hero-area" id="hero-area"></p>
+      <h1 class="hero-title" id="hero-title"></h1>
+      <p class="hero-lead" id="hero-lead"></p>
+      <div class="hero-now">
+        <p class="clock"><time id="clock" aria-live="off">--:--:--</time><span class="clock-zone">日本時間</span></p>
+        <div class="now-side">
+          <p class="now-date" id="now-date"></p>
+          <p class="now-open" id="now-open"></p>
+        </div>
+        <a class="go" id="now-go" href="shops.html?open=1">営業中の店舗を見る</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="notice"><div class="wrap" id="notice"></div></div>
+
+  <section class="section inv" aria-labelledby="about-title">
+    <div class="wrap about-grid">
+      <h2 class="about-copy rv" id="about-title">食べて、選んで、<br>ひと休み。</h2>
+      <div class="about-text rv" id="about-text"></div>
+      <figure class="about-photo ph rv" id="about-photo"></figure>
+    </div>
+  </section>
+
+  <section class="story" aria-labelledby="story-title">
+    <h2 class="vh" id="story-title">館内のご案内</h2>
+    <div class="story-stage">
+      <div class="story-rail" aria-hidden="true" id="story-rail"></div>
+      <div id="story-scenes"></div>
+    </div>
+    <div class="story-steps" id="story-steps" aria-hidden="true"></div>
+  </section>
+
+  <section class="section" aria-labelledby="hours-title">
+    <div class="wrap">
+      <div class="tt-head rv">
+        <h2 class="h2" id="hours-title">お店の営業時間</h2>
+        <p class="sub small" id="hours-note"></p>
+      </div>
+      <div class="tt" id="hours"></div>
+    </div>
+  </section>
+
+  <section class="section rail-sec" aria-labelledby="rail-title">
+    <div class="wrap rail-head">
+      <div class="rv">
+        <span class="kicker">Shops</span>
+        <h2 class="h2" id="rail-title">入っているお店</h2>
+        <p class="sub small rail-note">写真はイメージです。実際の店舗・商品の写真ではありません。</p>
+      </div>
+      <div class="rail-ctrl">
+        <button type="button" data-dir="-1" aria-label="前の店舗へ" aria-controls="rail">←</button>
+        <button type="button" data-dir="1" aria-label="次の店舗へ" aria-controls="rail">→</button>
+      </div>
+    </div>
+    <ul class="rail" id="rail" tabindex="0" aria-label="店舗の一覧(左右に動かせます)"></ul>
+    <div class="wrap"><a class="go" href="shops.html">すべての店舗を見る</a></div>
+  </section>
+
+  <section class="section tour" aria-labelledby="tour-title">
+    <div class="wrap tour-grid">
+      <div class="tour-media rv"><div class="ph" id="tour-photo"></div></div>
+      <div class="rv">
+        <span class="kicker">3D Floor Tour</span>
+        <h2 class="h2" id="tour-title">来る前に、<br>館内を歩いてみる。</h2>
+        <p class="lead sub" style="margin-top:20px">2つの建物のどこに何があるかを、立体の案内で確かめられます。スマートフォンでは、画面を動かして館内を歩けます。</p>
+        <div class="tour-links">
+          <a class="btn" href="../demo/tour/">3D館内ツアーを開く</a>
+          <a class="btn ghost" href="../demo/tour/#walk">館内を歩く</a>
+        </div>
+        <p style="margin-top:24px"><a class="go" href="floor.html">フロアガイドを見る</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section inv" aria-labelledby="access-title">
+    <div class="wrap access-sum">
+      <div class="rv">
+        <span class="kicker">Access</span>
+        <h2 class="h2" id="access-title">アクセス</h2>
+        <p style="margin-top:18px;font-weight:700" id="access-area"></p>
+        <p class="sub small" style="margin-top:8px" id="access-addr"></p>
+        <p style="margin-top:28px"><a class="go" href="access.html">アクセスと駐車場</a></p>
+      </div>
+      <ul class="access-list rv" id="access-list"></ul>
+    </div>
+  </section>
+</main>
+</body>
+</html>

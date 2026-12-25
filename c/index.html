@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="沼津港(静岡県沼津市千本港町)の商業施設「潮さい市場」。西館と本館の店舗の営業時間、フロアガイド、アクセスをご案内します。">
+<title>潮さい市場｜沼津港の食事・スイーツ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%231f4e8c'/%3E%3Ctext x='16' y='23.5' font-size='21' font-weight='700' font-family='sans-serif' text-anchor='middle' fill='%23fff'%3E潮%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="js/index.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">本文へ移動</a>
+<p class="band"><span>デザイン案　</span><span>写真はイメージです</span><span>(実際の店舗・商品の写真ではありません)</span></p>
+<header class="hd" id="hd"></header>
+<main id="main" class="wrap home" tabindex="-1">
+  <div class="home-top">
+    <section class="now" aria-labelledby="now-h">
+      <p class="now-eyebrow">沼津港 潮さい市場</p>
+      <h1 id="now-h"><span id="today">本日</span>の営業<span class="now-time" id="now-time"></span></h1>
+      <div class="now-box" id="now-box"></div>
+    </section>
+
+    <section class="search" aria-label="店舗をさがす">
+      <form id="search-form" action="shops.html" method="get" role="search">
+        <label class="lbl" for="q">店舗をさがす</label>
+        <div class="search-row">
+          <input class="input" id="q" name="q" type="search" placeholder="店名・分類・建物名" autocomplete="off" enterkeyhint="search" maxlength="40">
+          <button class="btn" type="submit">一覧へ</button>
+        </div>
+      </form>
+      <nav class="cat-links" aria-label="分類から探す"><span>分類から</span><span class="tags" id="cats"></span></nav>
+      <div class="search-out">
+        <p class="search-msg" id="search-msg" role="status"></p>
+        <ul class="slist" id="search-list" hidden></ul>
+      </div>
+    </section>
+  </div>
+
+  <section class="sec home-tl" aria-labelledby="tl-h">
+    <div class="sec-hd"><h2 id="tl-h">今日の営業時間</h2><a class="more" href="shops.html?open=1">営業中の店舗</a></div>
+    <div id="tl"></div>
+  </section>
+
+  <div class="home-info">
+    <section class="sec" aria-labelledby="news-h">
+      <div class="sec-hd"><h2 id="news-h">お知らせ</h2><a class="more" href="news.html">一覧</a></div>
+      <div id="news1"></div>
+    </section>
+
+    <section class="sec" aria-labelledby="floor-h">
+      <div class="sec-hd"><h2 id="floor-h">フロアから探す</h2><a class="more" href="floor.html">フロアガイド</a></div>
+      <ul id="floors"></ul>
+    </section>
+  </div>
+
+  <div class="home-more">
+    <section class="sec more-access" aria-labelledby="access-h">
+      <div class="sec-hd"><h2 id="access-h">アクセス</h2><a class="more" href="access.html">詳しく</a></div>
+      <dl class="dl-rows" id="access"></dl>
+    </section>
+
+    <section class="sec more-tour" aria-labelledby="tour-h">
+      <div class="sec-hd"><h2 id="tour-h">3D館内ツアー</h2></div>
+      <div class="tour">
+        <p>建物の中を立体で見て回れます。お越しになる前に、どの階に何があるかを確かめられます。</p>
+        <div class="btn-row"><a class="btn btn-p" href="../demo/tour/">3Dで見る</a><a class="btn" href="../demo/tour/#walk">歩いて見る</a></div>
+      </div>
+    </section>
+
+    <figure class="strip" id="strip"></figure>
+  </div>
+</main>
+<footer class="ft" id="ft"></footer>
+</body>
+</html>
