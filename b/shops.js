@@ -49,7 +49,7 @@ function renderList() {
           <p class="row-lead">${s.paused ? '' : esc(s.lead)}</p>
           <div class="row-time"><p class="row-st">${statusHtml(s, now)}</p>${s.paused ? '' : `<p class="row-hours">${esc(hoursText(s))}</p>`}</div>
         </div>
-        <span class="row-arrow" aria-hidden="true">→</span>
+        <span class="row-arrow arw" aria-hidden="true"></span>
       </a>
     </li>`).join('') : `
     <li class="empty">

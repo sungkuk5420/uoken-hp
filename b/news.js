@@ -15,7 +15,7 @@ function render() {
     <li style="view-transition-name:news-${esc(n.id.replace(/[^a-z0-9-]/gi, ''))}"><a href="article.html?id=${encodeURIComponent(n.id)}">
       <p class="news-meta"><time datetime="${esc(n.date)}">${esc(dateText(n.date))}</time><span class="tag">${esc(n.tag)}</span></p>
       <p class="news-title">${esc(n.title)}</p>
-      <span class="arr" aria-hidden="true">→</span>
+      <span class="arr arw" aria-hidden="true"></span>
     </a></li>`).join('');
 }
 

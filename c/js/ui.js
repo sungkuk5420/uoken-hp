@@ -38,6 +38,8 @@ const P = {
   floor: '<path d="m12 3.5 8.5 4.25L12 12 3.5 7.75z"/><path d="m3.5 12 8.5 4.25L20.5 12"/><path d="m3.5 16.25 8.5 4.25 8.5-4.25"/>',
   pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.25"/>',
   menu: '<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',
+  mark: '<path d="M6.5 4h11v16L12 16l-5.5 4z"/>',
+  share: '<path d="M12 14.5V4M8.25 7.5 12 3.75l3.75 3.75"/><path d="M8 11H5.5v9h13v-9H16"/>',
   close: '<path d="m6 6 12 12M18 6 6 18"/>',
   toilet: '<circle cx="7" cy="4.75" r="1.5"/><path d="M5 8.5h4v6H8V20H6v-5.5H5z"/><circle cx="17" cy="4.75" r="1.5"/><path d="M17 8.5 14.5 15h5zM16 15v5M18 15v5"/><path d="M12 3v18"/>',
   elevator: '<rect x="4" y="3" width="16" height="18" rx="1"/><path d="m9 9.5 3-3 3 3M9 14.5l3 3 3-3"/>',
@@ -170,9 +172,11 @@ document.addEventListener('error', (e) => {
 const LANGS = [['../en/', 'en', 'English'], ['../ko/', 'ko', '한국어'], ['../zh/', 'zh', '中文']];
 const langLinks = (cls) => `<nav class="${cls}" aria-label="Language"><ul>${LANGS.map(([href, code, label]) => `<li><a href="${href}" lang="${code}" hreflang="${code}">${label}</a></li>`).join('')}</ul></nav>`;
 
+const MARK = '<span class="mark" aria-hidden="true">潮</span>';
+
 export function chrome() {
   $('#hd').innerHTML = `<div class="wrap hd-in">
-    <a class="logo" href="index.html"${cur('index.html')}><b>${esc(facility.name)}</b><small>沼津港</small></a>
+    <a class="logo" href="index.html"${cur('index.html')}>${MARK}<b>${esc(facility.name)}</b><small>沼津港</small></a>
     <div class="hd-r">${langLinks('lang')}<nav class="gnav" aria-label="メインメニュー"><ul>${PAGES.map(link).join('')}</ul></nav></div>
   </div>`;
 
@@ -195,7 +199,7 @@ export function chrome() {
 
   const ft = $('#ft');
   ft.innerHTML = `<div class="wrap ft-in">
-    <div class="ft-id"><p class="ft-name">${esc(facility.name)}</p><p>〒${esc(facility.zip)} ${esc(facility.address)}</p>
+    <div class="ft-id"><p class="ft-name">${MARK}${esc(facility.name)}</p><p>〒${esc(facility.zip)} ${esc(facility.address)}</p>
       <p>TEL <a href="tel:${esc(facility.tel.replaceAll('-', ''))}">${esc(facility.tel)}</a><span class="keep">(受付 ${esc(facility.telHours)})</span></p>
       <p><a href="mailto:${esc(facility.email)}">${esc(facility.email)}</a></p>
       <p>運営 ${keepHtml(facility.operator.name)}</p>

@@ -57,9 +57,9 @@ export function mountChrome() {
 
   document.body.insertAdjacentHTML('beforeend', `
 <footer class="ft">
+  <div class="wrap"><p class="ft-name"><span>${esc(facility.name)}</span></p></div>
   <div class="wrap ft-in">
     <div class="ft-brand">
-      <p class="ft-name">${esc(facility.name)}</p>
       <p class="ft-en">${esc(facility.nameEn)}</p>
       <address class="ft-addr">〒${esc(facility.zip)} ${esc(facility.address)}<br>
         <a href="${telHref(facility.tel)}">TEL ${esc(facility.tel)}</a>(受付 ${esc(facility.telHours)})<br>

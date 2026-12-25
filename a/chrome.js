@@ -19,14 +19,16 @@ document.getElementById('top').innerHTML = `
   <button class="menu-btn" type="button" aria-haspopup="dialog">メニュー</button>`;
 
 document.getElementById('foot').innerHTML = `
+  <div class="foot-main"><div>
   <p class="foot-name">${esc(facility.name)}</p>
   <p>〒${esc(facility.zip)}　${esc(facility.address)}</p>
   <p>お問い合わせ　<a href="tel:${esc(tel)}">${esc(facility.tel)}</a>(受付 ${esc(facility.telHours)})　<a href="mailto:${esc(facility.email)}">${esc(facility.email)}</a></p>
   <p>運営　${esc(facility.operator.name)}</p>
-  <p class="foot-links">${NAV.map(link).join('')}</p>
+  </div><p class="foot-links">${NAV.map(link).join('')}</p></div>
+  <div class="foot-end">
   ${langs('foot-links minor foot-langs')}
   <p class="foot-links minor"><a href="../credits.html">写真について</a><a href="../demo/">デジタル構想のデモ</a><a href="../">デザイン案の一覧</a></p>
-  <p class="copy">© ${esc(facility.name)}</p>`;
+  <p class="copy">© ${esc(facility.name)}</p></div>`;
 
 document.body.insertAdjacentHTML('beforeend', `
   <nav class="tabbar" aria-label="クイックメニュー">${[NAV[0], ['floor.html', 'フロア'], NAV[2], NAV[3]].map(link).join('')}</nav>

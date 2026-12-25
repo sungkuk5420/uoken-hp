@@ -18,7 +18,7 @@
 
 /* 큰 전화번호 */
 .tel-big { display: grid; gap: 4px; justify-items: start; }
-.tel-big a { display: inline-flex; align-items: center; min-height: 48px; font-family: var(--serif); font-size: clamp(34px, 2.6vw + 14px, 48px); line-height: 1.1; letter-spacing: 0; text-decoration: none; white-space: nowrap; font-feature-settings: normal; }
+.tel-big a { display: inline-flex; align-items: center; min-height: 48px; font-family: var(--serif); font-size: clamp(31px, 2.2vw + 10px, 42px); line-height: 1.1; letter-spacing: 0; text-decoration: none; white-space: nowrap; font-feature-settings: normal; }
 .tel-big a:hover { text-decoration: underline; }
 .tel-big small { font-size: 13px; color: var(--sub); }
 
@@ -32,8 +32,17 @@
 }
 @media (min-width: 768px) {
   .filters { display: flex; flex-wrap: wrap; gap: 14px 32px; }
-  .filter-row > .lbl { width: auto; margin-right: 6px; }
+  .filter-row > .lbl { width: auto; margin-right: 12px; }
   .filters .toggle { margin-left: auto; }
+}
+@media (min-width: 1240px) {
+  .filter-row + .filter-row::before { content: ""; width: 1px; height: 18px; margin-right: 20px; background: var(--line); }
+  .filters { column-gap: 24px; }
+  .filters .chip { padding: 0 12px; }
+}
+@media (min-width: 1400px) {
+  .filters { column-gap: 32px; }
+  .filters .chip { min-height: 46px; padding: 0 16px; font-size: 15px; }
 }
 .list-bar { display: grid; }
 .list-bar .result-count { padding-bottom: 4px; }
@@ -49,16 +58,22 @@
 .shop-row.is-paused .ph img { filter: grayscale(1) brightness(.62); }
 .shop-row.is-paused .row-name { color: var(--sub); }
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-  .shop-row > a { grid-template-columns: 132px minmax(0, 1fr) 260px 200px 40px; padding: 24px 0; }
-  .shop-row .row-meta .f { font-size: 36px; white-space: nowrap; }
+  .shop-row > a { grid-template-columns: 148px minmax(0, 1fr) 300px 196px 40px; padding: 28px 0; }
+  .row-name { font-size: clamp(24px, 2.4vw, 36px); }
+  .shop-row .row-meta { font-size: 14px; }
+  .row-lead { font-size: 16px; }
+  .shop-row .row-meta { gap: 5px; }
+  .shop-row .row-meta .f { font-size: 31px; font-weight: 300; white-space: nowrap; }
   .shop-row .row-time { grid-column: 4; grid-row: 1; gap: 2px; }
   .shop-row .row-st { grid-area: auto; }
-  .shop-row .row-hours { font-size: 24px; }
+  .shop-row .row-hours { font-size: 23px; }
 }
 /* 1024〜1279px: 다른 칸을 줄여 점포 이름이 낱말 중간에서 끊기지 않는 폭을 지킨다 */
 @media (min-width: 1024px) and (max-width: 1279px) and (hover: hover) and (pointer: fine) {
-  .shop-row > a { grid-template-columns: 100px minmax(0, 1fr) 190px 150px 24px; gap: 24px; }
-  .shop-row .row-meta .f { font-size: 30px; }
+  .shop-row > a { grid-template-columns: 100px minmax(0, 1fr) 190px 150px 28px; gap: 24px; }
+  .row-lead { font-size: 15px; }
+  .shop-row .row-hours { font-size: 20px; }
+  .shop-row .row-meta .f { font-size: 26px; }
 }
 .peek-i { position: absolute; inset: 0; }
 
@@ -66,10 +81,31 @@
 .crumb li { display: flex; align-items: center; }
 .shop-title { margin-top: 10px; overflow-wrap: anywhere; }
 @media (min-width: 1024px) {
-  .shop-hero { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  /* 왼쪽 글이 다른 구역의 왼쪽 선과 맞는다(% 는 화면 절반) */
-  .shop-hero-in { padding-left: max(var(--pad), calc(100% - 680px + var(--pad))); padding-right: 48px; }
+  .shop-hero { grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); }
+  /* 왼쪽 글이 다른 구역의 왼쪽 선과 맞는다(% 는 화면 폭의 46%) */
+  .shop-hero-in { padding: 36px 48px 64px max(var(--pad), calc(100% / .92 - 680px + var(--pad))); }
+  /* 현재 위치는 위에, 점포 정보는 아래에 붙인다 */
+  .shop-hero .crumb { margin-bottom: auto; padding-bottom: 32px; }
   .shop-title { font-size: clamp(2.5rem, 4vw, 4rem); }
+}
+/* 사진이 없는 점포의 첫 화면: 이름을 한 번 더 쓰는 대신 이 점포의 자리를 켠 평면도를 놓는다 */
+.shop-hero .hero-loc { display: grid; align-content: center; padding: 32px clamp(20px, 5vw, 88px) 56px; background: var(--bg2) var(--grain); }
+.hero-loc-f { margin-top: 44px; font-size: 22px; line-height: 1; color: var(--sub); }
+.shop-hero .hero-loc .cell { background: rgb(241 238 230 / .04); }
+.shop-hero .hero-loc .cell.here { background: var(--paper); }
+/* 3D 모형이 놓인 자리(model.js, style.css 의 [data-model]) */
+[data-model="wait"] .loc, [data-model="on"] .loc, [data-model="off"] .model-note { display: none; }
+.shop-hero .hero-loc:not([data-model="off"]) { aspect-ratio: auto; padding: 20px 20px 12px; }
+/* 좁아서 이름이 번호로 바뀌는 폭: 고른 점포의 이름만 칸에 쓴다(shop.js 의 numberOf). 이름 딱지는 가리킬 때만 */
+.hero-loc .b3d-t .n { font: 700 13px/1.35 var(--sans); }
+.hero-loc .model:not(.is-hot) .b3d-chip { display: none; }
+/* 표에서 구획을 골라 모형에 켠다. 모형이 없으면 눌리지 않는 글자다 */
+.sp-pick { min-height: 44px; margin-block: -10px; padding: 0; border: 0; background: none; text-align: left; font-weight: inherit; }
+.sp-pick:not(:disabled) { cursor: pointer; }
+.model-note { margin: 16px 0 40px; font-size: 13px; color: var(--sub); }
+@media (min-width: 1024px) {
+  .shop-hero .hero-loc:not([data-model="off"]) { padding: 40px clamp(24px, 3vw, 56px); }
+  .hero-loc .model { aspect-ratio: 1.04; max-height: calc(100svh - var(--hd) - 108px); }
 }
 .shop-sub { margin-top: 10px; color: var(--sub); font-weight: 500; }
 .shop-act { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
@@ -77,7 +113,7 @@
 @media (max-width: 1023px) { .shop-hero:has(.pause-note) .shop-hero-in { padding-bottom: 48px; } }
 .pause-note p:first-child { font-size: 18px; font-weight: 700; }
 .pause-note p + p { font-size: 14px; color: var(--sub); }
-.hours-big { margin: 14px 0 12px; font-family: var(--serif); font-size: clamp(56px, 6vw, 92px); line-height: 1; letter-spacing: -.01em; white-space: nowrap; font-feature-settings: normal; }
+.hours-big { margin: 14px 0 12px; font-family: var(--serif); font-weight: 300; font-size: clamp(54px, 4.9vw, 74px); line-height: 1; letter-spacing: -.02em; white-space: nowrap; font-feature-settings: normal; }
 .hours-big span { margin: 0 .12em; color: var(--sub); }
 .facts dd { min-width: 0; overflow-wrap: anywhere; }
 .facts a { display: inline-block; padding-block: 8px; margin-block: -8px; }
@@ -117,6 +153,8 @@
 .loc-vacant figcaption { color: var(--sub); }
 
 /* ===== 오시는 길 ===== */
+/* 페이지 머리 바로 아래 구역은 위 여백을 줄인다 */
+.wrap:has(> .page-head) + .section { padding-top: clamp(48px, 6.6vw, 96px); }
 .addr address { margin-top: 20px; font-style: normal; display: grid; gap: 14px; }
 .addr-name { font-size: 20px; font-weight: 700; }
 .addr address a { display: inline-block; padding-block: 8px; margin-block: -8px; }
@@ -170,7 +208,7 @@ figure.about-photo .ph { aspect-ratio: 4 / 5; }
 .tel-list .nm a { display: inline-block; padding-block: 6px; text-decoration: none; }
 .tel-list .nm a:hover { text-decoration: underline; }
 .tel-list .nm small { display: block; font-size: 13px; font-weight: 400; color: var(--sub); }
-.tel-list .no a { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--serif); font-size: 24px; letter-spacing: 0; text-decoration: none; font-feature-settings: normal; }
+.tel-list .no a { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--serif); font-size: 21px; letter-spacing: 0; text-decoration: none; font-feature-settings: normal; }
 .tel-list .no a:hover { text-decoration: underline; }
 @media (max-width: 767px) { #op > div { grid-template-columns: 4em 1fr; gap: 12px; } }
 

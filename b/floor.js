@@ -2,6 +2,7 @@ import { facility, plan, shops } from '../data.js';
 import { esc, placeText, wingName } from '../shared.js';
 import { onDemoChange } from '../demo-state.js';
 import { mountChrome, img, statusHtml, everyMinute, vtName, floorLabel, reduced, planHtml, siteRatio, shopNo, unitText, units, bounds, outline, clip, edgeSvg, PHOTO_NOTE } from './site.js';
+import { mountModel } from './model.js';
 
 mountChrome();
 const $ = (id) => document.getElementById(id);
@@ -16,6 +17,7 @@ const fromHash = () => {
   return nums.includes(n) ? n : nums[0];
 };
 let sel = fromHash();
+let model = null; // 3D 모형. 뜨지 않으면 null 이고 아래의 입체 그림과 평면도가 보인다
 
 const HEIGHT = { shop: 2.6, vacant: 2.6, staff: 2.6, stairs: 1.2, court: 0.1 };
 const block = (u) => {
@@ -54,7 +56,7 @@ const shopRow = (s, now) => `<li data-shop="${esc(s.id)}"><a href="shop.html?id=
       <div class="ph">${img(s.photo, s.name, { vt: vtName('shop', s.id), w: 600, h: 450, note: s.category })}</div>
       <div><p class="ct">${esc(placeText(s))}　${esc(s.category)}</p><p class="nm">${esc(s.name)}</p><span data-st="${esc(s.id)}">${statusHtml(s, now)}</span></div>
     </a></li>`;
-const vacantRow = (u) => `<li class="vacant"><a href="tenant.html">
+const vacantRow = (u) => `<li class="vacant" data-unit="${esc(`${u.wing}/${u.label}`)}"><a href="tenant.html">
       <div><p class="ct">${esc(wingName(u.wing))} ${u.floor}階</p><p class="nm">${esc(unitText(u))}</p></div><span class="go">出店のご案内</span>
     </a></li>`;
 
@@ -70,7 +72,7 @@ function panelHtml(f) {
     <p class="fl-text">${esc(f.text)}</p>
     <div class="fl-plan plan" style="--ratio:${siteRatio}" aria-hidden="true">${planHtml(f.floor, { links: true })}</div>
     ${wings.map((w) => `<section class="fl-wing"><h3 class="h3">${esc(w.name)}</h3><ul class="fl-shops">${w.rows}</ul></section>`).join('')}
-    <p class="sub small fl-photo-note">${PHOTO_NOTE}。平面図はおおよその配置です。</p>
+    <p class="sub small fl-photo-note">${PHOTO_NOTE}。図はおおよその配置です。</p>
     <div class="fl-tour">
       <p class="h3">館内を立体で見る</p>
       <p class="sub small">3D館内ツアーでは、階の中を見わたしたり、歩いて回ったりできます。</p>
@@ -82,6 +84,8 @@ function select(n, { focus = false, animate = true } = {}) {
   sel = n;
   document.querySelectorAll('.slab').forEach((el) => el.classList.toggle('sel', Number(el.dataset.f) === n));
   $('tower').dataset.sel = n;
+  model?.highlight(null); // 앞 층의 목록에서 가리키던 칸을 놓는다
+  model?.setFloor(n);
   document.querySelectorAll('.fl-tab').forEach((t) => {
     const on = Number(t.dataset.f) === n;
     t.setAttribute('aria-selected', on);
@@ -115,11 +119,23 @@ $('tower').addEventListener('click', (e) => {
   if (id) location.href = `shop.html?id=${encodeURIComponent(id)}`;
   else if (e.target.closest('.k-vacant')) location.href = 'tenant.html';
 });
-const hot = (id) => document.querySelectorAll('.fl [data-shop]').forEach((el) => el.classList.toggle('hot', el.dataset.shop === id));
+const idOf = (el) => el?.dataset.shop ?? el?.dataset.unit;
+const mark = (id) => document.querySelectorAll('.fl :is([data-shop], [data-unit])').forEach((el) => el.classList.toggle('hot', idOf(el) === id));
+const hot = (id) => { mark(id); model?.highlight(id ?? null); };
 const scene = document.querySelector('.fl');
-scene.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') hot(e.target.closest('[data-shop]')?.dataset.shop); });
+const over = (e) => { if (!e.target.closest('#model')) hot(idOf(e.target.closest('[data-shop], [data-unit]'))); }; // 모형 위는 모형이 onHover 로 알린다
+scene.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') over(e); });
 scene.addEventListener('pointerleave', () => hot());
-scene.addEventListener('focusin', (e) => hot(e.target.closest('[data-shop]')?.dataset.shop));
+scene.addEventListener('focusin', over);
+$('model').addEventListener('pointerenter', () => hot()); // 목록에서 바로 넘어와도 앞의 표시가 남지 않게
+mountModel($('model'), scene, {
+  floor: sel,
+  onReady: (m) => { model = m; m?.setFloor(sel); },
+  onLabels: (m) => { scene.dataset.labels = m; }, // 좁으면 점포 이름이 번호로 바뀐다. 그때만 목록에도 번호를 쓴다
+  onHover: (u) => mark(u?.id),
+  onFloor: (f) => select(f),
+  onPick: (u) => { location.href = u.shop ? `shop.html?id=${encodeURIComponent(u.id)}` : 'tenant.html'; },
+});
 addEventListener('hashchange', () => select(fromHash()));
 
 const refresh = () => {

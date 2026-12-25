@@ -33,7 +33,7 @@ const latest = news[0];
 $('notice').innerHTML = `<a href="article.html?id=${encodeURIComponent(latest.id)}">
   <span class="notice-label">お知らせ</span>
   <span class="notice-body"><time class="notice-date" datetime="${esc(latest.date)}">${esc(dateText(latest.date))}</time><span class="notice-title">${esc(latest.title)}</span></span>
-  <span class="notice-arrow" aria-hidden="true">→</span></a>`;
+  <span class="notice-arrow arw" aria-hidden="true"></span></a>`;
 
 $('about-text').innerHTML = facility.about.map((p) => `<p>${esc(p)}</p>`).join('');
 $('about-photo').innerHTML = img('port', '沼津港の風景');
@@ -51,7 +51,7 @@ const sceneShop = (s) => `<li><a href="shop.html?id=${encodeURIComponent(s.id)}"
 const vacantItems = (c) => units.filter((u) => u.wing === c.wing && u.floor === c.floor && u.kind === 'vacant')
   .map((u) => `<li><span class="vac">${esc(u.label)}<span class="cat">空き区画</span></span></li>`).join('') + '<li><a class="go" href="tenant.html">出店のご案内</a></li>';
 $('story-scenes').innerHTML = SCENES.map((c, i) => `
-  <article class="story-floor${i ? '' : ' on'}" data-f="${c.f}" aria-labelledby="sf-${c.f}">
+  <article class="story-floor${i ? '' : ' on up'}" data-f="${c.f}" aria-labelledby="sf-${c.f}">
     <div class="ph">${img(c.photo, '', { lazy: i > 0 })}<p class="story-note">${PHOTO_NOTE}</p></div>
     <div class="wrap story-copy">
       <div class="story-head">
@@ -66,6 +66,8 @@ $('story-steps').innerHTML = SCENES.map((c) => `<div class="story-step" data-f="
 
 const setFloor = (f) => {
   document.querySelectorAll('.story [data-f]').forEach((el) => el.classList.toggle('on', el.dataset.f === f));
+  const k = SCENES.findIndex((c) => c.f === f);
+  document.querySelectorAll('.story-floor').forEach((el, i) => el.classList.toggle('up', i <= k));
 };
 if ('IntersectionObserver' in window) {
   const stepIo = new IntersectionObserver((entries) => {

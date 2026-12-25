@@ -8,9 +8,11 @@
 <title>出店のご案内｜潮さい市場</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%231f4e8c'/%3E%3Ctext x='16' y='23.5' font-size='21' font-weight='700' font-family='sans-serif' text-anchor='middle' fill='%23fff'%3E潮%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;600&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%2317426d'/%3E%3Ctext x='16' y='23.5' font-size='21' font-weight='700' font-family='sans-serif' text-anchor='middle' fill='%23fff'%3E潮%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="../building3d.js">
+<link rel="modulepreload" href="../vendor/three/three.module.min.js">
 <script type="module" src="js/tenant.js"></script>
 </head>
 <body>
@@ -26,13 +28,14 @@
   </section>
   <section class="sec" aria-labelledby="sp-h">
     <div class="sec-hd"><h2 id="sp-h">募集区画</h2></div>
-    <div class="spaces-2col">
-      <div>
-        <table class="spaces" id="spaces" role="table"></table>
-        <p class="note">点線の区画が空き区画です。建物全体は<a href="floor.html">フロアガイド</a>でご覧いただけます。</p>
+    <div class="stage stage-t">
+      <div class="stage-fig">
+        <div class="model no-chip" id="model"></div>
+        <div id="sp-plan" hidden></div>
       </div>
-      <div>
-        <div id="sp-plan"></div>
+      <div class="stage-tb">
+        <table class="spaces" id="spaces" role="table"></table>
+        <p class="note"><span id="sp-mark">色のついた区画が空き区画です。</span>建物全体は<a href="floor.html">フロアガイド</a>でご覧いただけます。</p>
         <p class="note">配置図をもとにした目安です。区画の大きさ・形は実際と異なる場合があります。</p>
       </div>
     </div>

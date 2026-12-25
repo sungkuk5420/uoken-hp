@@ -1,7 +1,7 @@
 import { facility, shops } from '../../data.js';
 import { esc, live, yen, closedText, hoursText, placeText, wingName, param, findShop } from '../../shared.js';
 import { onDemoChange } from '../../demo-state.js';
-import { $, chrome, now, statusHtml, tone, shopRow, favs, toggleFav, copyText, placeBadge, floorsOf, pic, byFloor, nameHtml } from './ui.js';
+import { $, chrome, now, statusHtml, tone, shopRow, favs, toggleFav, copyText, placeBadge, floorsOf, pic, byFloor, nameHtml, icon } from './ui.js';
 
 chrome();
 
@@ -40,9 +40,9 @@ if (!s) {
       <p class="shop-meta">${placeBadge(s, '')}<span>${esc(s.category)}</span></p>
       <div class="shop-status" id="status"></div>
       <div class="shop-actions">
+        <a class="btn btn-p" href="floor.html?f=${encodeURIComponent(floorsOf(s)[0])}&amp;shop=${encodeURIComponent(s.id)}">${icon('floor')}フロア図で見る</a>
         <button type="button" class="btn" id="fav"></button>
-        <a class="btn" href="floor.html?f=${encodeURIComponent(floorsOf(s)[0])}&amp;shop=${encodeURIComponent(s.id)}">フロア図で見る</a>
-        <button type="button" class="btn" id="share">共有</button>
+        <button type="button" class="btn" id="share">${icon('share')}共有</button>
       </div>
       <p class="msg" id="msg" role="status"></p>
     </div>
@@ -91,7 +91,7 @@ if (!s) {
   const favBtn = $('#fav');
   const renderFav = () => {
     const on = favs().includes(s.id);
-    favBtn.textContent = on ? '行きたい店から外す' : '行きたい店に追加';
+    favBtn.innerHTML = `${icon('mark')}${on ? '行きたい店から外す' : '行きたい店に追加'}`;
     favBtn.classList.toggle('is-on', on);
   };
   const say = (html) => { $('#msg').innerHTML = html; };

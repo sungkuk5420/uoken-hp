@@ -31,15 +31,14 @@ const shopRow = (s) => `
   <li><a class="shop" href="shop.html?id=${esc(s.id)}">
     <span class="no" aria-hidden="true">${mark(s)}</span>
     <span><strong>${esc(s.name)}</strong><small>${esc(s.lead)}</small></span>
-    <span class="meta">${esc(placeText(s))}　<br>${esc(s.category)}</span>
+    <span class="meta"><span>${esc(placeText(s))}</span><span>${esc(s.category)}</span></span>
     ${status(s)}
   </a></li>`;
 const shopCard = (s) => `
   <li><a class="card" href="shop.html?id=${esc(s.id)}">
     ${shopPhoto(s, '')}
-    <span class="meta"><span class="no" aria-hidden="true">${mark(s)}</span>${esc(placeText(s))}　${esc(s.category)}</span>
+    <span class="card-top"><span class="meta"><span class="no" aria-hidden="true">${mark(s)}</span>${esc(placeText(s))}　${esc(s.category)}</span>${status(s)}</span>
     <strong>${esc(s.name)}</strong><small>${esc(s.lead)}</small>
-    ${status(s)}
   </a></li>`;
 const newsRow = (n) => `<li><a href="article.html?id=${esc(n.id)}"><time datetime="${esc(n.date)}">${esc(dateText(n.date))}</time><span class="tag">${esc(n.tag)}</span><span>${esc(n.title)}</span></a></li>`;
 const accessRows = () => htmlRows([
@@ -47,17 +46,74 @@ const accessRows = () => htmlRows([
   ...facility.access.map((a) => [a.by, `${esc(a.text)}${a.note ? `<small>${esc(a.note)}</small>` : ''}`]),
   ['駐車場', esc(facility.parking)],
 ]);
-const building = (numbered = true, options = {}) => buildingSvg(plan, shops.map((s) => ({ ...s, mark: numbered ? mark(s) : '' })), categoryColors, { wingNames: Object.fromEntries(facility.wings.map((w) => [w.id, w.name])), ...options });
+const wingNames = Object.fromEntries(facility.wings.map((w) => [w.id, w.name]));
+const building = (numbered = true, options = {}) => buildingSvg(plan, shops.map((s) => ({ ...s, mark: numbered ? mark(s) : '' })), categoryColors, { wingNames, ...options });
+function figure(flat, { list, tabs: bar, keys, eager = false, ...opts }) {
+  const box = $('building');
+  box.innerHTML = `<div class="flat">${flat}</div><div class="model"></div>
+    <div class="fig-key" data-3d><ul></ul><p>左右に動かすと、向きが変わります。</p></div>`;
+  const [old, host, key] = box.children;
+  let model = null, floor = '';
+  const show = (ok) => {
+    box.classList.remove('loading');
+    if (!ok) setFloor(''); // 층을 고른 뒤에 모형이 사라졌으면 흐린 줄을 되돌린다
+    old.hidden = ok;
+    host.hidden = !ok;
+    document.querySelectorAll('[data-3d]').forEach((el) => { el.hidden = !ok; el.classList.remove('pending'); });
+    document.querySelectorAll('[data-flat]').forEach((el) => { el.hidden = ok; });
+  };
+  const rowsOf = () => list?.querySelectorAll('[data-id]') ?? [];
+  const lit = (id) => rowsOf().forEach((el) => el.classList.toggle('on', el.dataset.id === id));
+  const setFloor = (v) => {
+    floor = v;
+    if (bar) tabs(bar, [['', 'すべて'], ...facility.floors.map((f) => [f.floor, f.name])], floor, setFloor);
+    list?.querySelectorAll('[data-floor]').forEach((el) => el.classList.toggle('off', floor !== '' && el.dataset.floor !== floor));
+    model?.setFloor(floor === '' ? null : Number(floor));
+  };
+  setFloor('');
+  document.querySelectorAll('[data-3d]').forEach((el) => el.classList.add('pending'));
+  const point = (id) => { model?.highlight(id); lit(id); };
+  const over = (e) => point(e.target.closest('[data-id]')?.dataset.id ?? null);
+  list?.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') over(e); });
+  list?.addEventListener('pointerleave', () => point(null));
+  list?.addEventListener('focusin', over);
+  list?.addEventListener('focusout', () => point(null));
+
+  const load = async () => {
+    try {
+      const { mountBuilding3d, THEMES } = await import('../building3d.js');
+      model = mountBuilding3d(host, {
+        plan, shops, wingNames, theme: { preset: 'paper', rim: '#1d3b5c' }, numberOf: mark, ...opts,
+        onHover: (u) => lit(u?.id),
+        onFloor: (f) => setFloor(String(f)),
+        onPick: (u) => { model.select(u.id); lit(u.id); location.href = u.shop ? `shop.html?id=${encodeURIComponent(u.id)}` : opts.vacantHref ?? 'tenant.html'; },
+        onLost: () => { model.dispose(); model = null; show(false); },
+      });
+      if (model) key.firstElementChild.innerHTML = keys(THEMES.paper).map(([name, color, hatch]) => `<li${hatch ? ' class="hatch"' : ''} style="--c:${color}">${esc(name)}</li>`).join('');
+    } catch (e) { console.warn(e); }
+    show(Boolean(model));
+    if (!model) return;
+    setFloor(floor);
+    if (findShop(param('shop'))) point(param('shop'));
+  };
+  addEventListener('pageshow', (e) => { if (e.persisted) { model?.select(null); lit(null); } });
+  const start = () => { box.classList.add('loading'); load(); };
+  if (eager) { start(); return; }
+  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); start(); } }, { rootMargin: '900px 0px' });
+  io.observe(box);
+}
+const shopKeys = (t) => [...categories.map((c) => [c, (t.floors[c] ?? t.floors.default)[0]]), ['休業中', t.paused[0]], ['空き区画', t.vacant[0], true], ['関係者のみ', t.staff]];
 const legend = () => floorNumbers.map((f) => {
   const vacant = plan.units.filter((u) => u.floor === f && u.kind === 'vacant' && !u.part);
   return `
-    <div class="floor"><b>${f}F</b><ul>
-      ${onFloor(f).map((s) => `<li><a href="shop.html?id=${esc(s.id)}"><i aria-hidden="true">${mark(s)}</i>${esc(s.name)}<small>${esc(wingName(s.wing))}　${esc(s.category)}${s.paused ? '　休業中' : ''}</small></a></li>`).join('')}
-      ${vacant.map((u) => `<li><a class="vacant" href="tenant.html"><i aria-hidden="true">―</i>${esc(u.label)} 空き区画<small>${esc(wingName(u.wing))}　出店者募集中</small></a></li>`).join('')}
+    <div class="floor" data-floor="${f}"><b>${f}F</b><ul>
+      ${onFloor(f).map((s) => `<li><a href="shop.html?id=${esc(s.id)}" data-id="${esc(s.id)}"><i aria-hidden="true">${mark(s)}</i>${esc(s.name)}<small>${esc(wingName(s.wing))}　${esc(s.category)}${s.paused ? '　休業中' : ''}</small></a></li>`).join('')}
+      ${vacant.map((u) => `<li><a class="vacant" href="tenant.html" data-id="${esc(`${u.wing}/${u.label}`)}"><i aria-hidden="true">―</i>${esc(u.label)} 空き区画<small>${esc(wingName(u.wing))}　出店者募集中</small></a></li>`).join('')}
     </ul></div>`;
 }).join('');
 const tabs = (el, items, current, onPick) => {
-  el.innerHTML = items.map(([value, label]) => `<button type="button" data-v="${esc(value)}" aria-pressed="${String(value) === String(current)}">${esc(label)}</button>`).join('');
+  if (!el.children.length) el.innerHTML = items.map(([value, label]) => `<button type="button" data-v="${esc(value)}">${esc(label)}</button>`).join('');
+  for (const b of el.children) b.setAttribute('aria-pressed', String(b.dataset.v === String(current)));
   el.onclick = (e) => { const b = e.target.closest('button'); if (b) onPick(b.dataset.v); };
 };
 const notFound = (what, href, label) => `<div class="body"><p>${what}</p><p><a class="more" href="${href}">${label}</a></p></div>`;
@@ -67,15 +123,22 @@ const pages = {
   home() {
     const today = () => { $('today-count').textContent = `${shops.filter((s) => live(s).status === 'open').length}店舗 / 全${shops.length}店舗`; };
     const list = () => { $('cards').innerHTML = shops.map(shopRow).join(''); };
-    $('hero-copy').innerHTML = lines(facility.copy, '、');
+    $('hero-copy').innerHTML = facility.copy.split(/(?<=、)/).map((t) => `<span>${esc(t)}</span>`).join('');
     $('hero-lead').innerHTML = lines(facility.lead, '。');
     $('today-date').textContent = todayText();
     $('today-news').textContent = news[0].title;
     $('today-news').href = `article.html?id=${news[0].id}`;
     $('about').innerHTML = facility.about.map((p) => `<p>${esc(p)}</p>`).join('');
     $('wings').innerHTML = rows(facility.wings.map((w) => [w.name, w.text]));
-    $('building').innerHTML = building();
     $('floors').innerHTML = legend();
+    figure(building(), { list: $('floors'), tabs: $('floor-tabs'), keys: shopKeys, focusable: false });
+    $('walk-fig').innerHTML = building(false);
+    $('peek').innerHTML = `${shops.map((s) => shopPhoto(s, '')).join('')}<p class="cap">${PHOTO_NOTE}</p>`;
+    const peek = (i) => $('peek').querySelectorAll('.photo').forEach((f, k) => f.classList.toggle('on', k === i));
+    const pick = (e) => { const li = e.target.closest('li'); if (li) peek([...$('cards').children].indexOf(li)); };
+    $('cards').addEventListener('pointerover', pick);
+    $('cards').addEventListener('focusin', pick);
+    peek(0);
     $('news-list').innerHTML = news.slice(0, 3).map(newsRow).join('');
     $('access-list').innerHTML = accessRows();
     today(); list();
@@ -133,7 +196,7 @@ const pages = {
             <p>${esc(s.text)}</p>
             <h2>店舗情報</h2>
             <dl class="wide">${htmlRows([
-              ['場所', `${esc(placeText(s))}<small><a class="link" href="floor.html">フロアガイドで場所を見る</a></small>`],
+              ['場所', `${esc(placeText(s))}<small><a class="link" href="floor.html?shop=${esc(s.id)}">フロアガイドで場所を見る</a></small>`],
               ['営業時間', s.paused ? `休業中<small>再開の時期は${s.tel ? '店舗にご確認ください' : '確認中です'}</small>` : esc(hoursText(s))],
               ...(s.paused ? [] : [['定休日', esc(closedText(s))]]),
               ...(s.lastOrder ? [['ラストオーダー', esc(s.lastOrder)]] : []),
@@ -156,18 +219,18 @@ const pages = {
   },
 
   floor() {
-    $('building').innerHTML = building();
     $('legend').innerHTML = legend();
+    figure(building(), { list: $('legend'), tabs: $('floor-tabs'), keys: shopKeys, focusable: false, eager: true });
     $('wings').innerHTML = rows(facility.wings.map((w) => [w.name, w.text]));
     const render = () => {
       $('floor-list').innerHTML = facility.floors.map((f) => {
         const vacant = tenant.spaces.filter((t) => t.floor === f.floor);
         return `
         <section class="sec" id="f${esc(f.floor)}">
-          <header><p class="label">${esc(f.floor)}F<i>Floor ${esc(f.floor)}</i></p><h2>${esc(f.name)}</h2><p class="lede">${esc(f.text)}</p></header>
+          <header><p class="label" lang="en">Floor ${esc(f.floor)}</p><h2>${esc(f.name)}</h2><p class="lede">${esc(f.text)}</p></header>
           <div>
             <ul class="shops">${onFloor(f.floor).map(shopRow).join('')}</ul>
-            ${vacant.length ? `<ul class="shops vacant-list">${vacant.map((t) => `<li><a class="shop" href="tenant.html"><span class="no" aria-hidden="true">―</span><span><strong>${esc(t.name)}</strong><small>${esc(t.status)}　出店者を募集しています</small></span><span class="meta">${esc(wingName(t.wing))} ${esc(t.floor)}階</span><span class="status">出店のご案内</span></a></li>`).join('')}</ul>` : ''}
+            ${vacant.length ? `<ul class="shops vacant-list">${vacant.map((t) => `<li><a class="shop" href="tenant.html"><span class="no" aria-hidden="true">―</span><span><strong>${esc(t.name)}</strong><small>${esc(t.status)}　出店者を募集しています</small></span><span class="meta"><span>${esc(wingName(t.wing))} ${esc(t.floor)}階</span></span><span class="status">出店のご案内</span></a></li>`).join('')}</ul>` : ''}
           </div>
         </section>`;
       }).join('');
@@ -225,11 +288,15 @@ const pages = {
     $('lead').textContent = tenant.lead;
     $('pending').textContent = tenant.pending;
     $('points').innerHTML = list(tenant.points);
+    const vacantHref = 'contact.html?topic=出店のご相談';
     const cols = [['区画', (t) => `${wingName(t.wing)} ${t.floor}階　${t.name}`], ['広さ', (t) => t.area], ['用途', (t) => t.use], ['状況', (t) => t.status]]
       .filter(([, get], i) => i === 0 || tenant.spaces.some((t) => get(t) != null));
     $('spaces-head').innerHTML = `<tr>${cols.map(([k]) => `<th scope="col">${k}</th>`).join('')}</tr>`;
-    $('spaces').innerHTML = tenant.spaces.map((t) => `<tr>${cols.map(([, get], i) => (i ? `<td>${esc(get(t))}</td>` : `<th scope="row">${esc(get(t))}</th>`)).join('')}</tr>`).join('');
-    $('building').innerHTML = building(false, { vacantHref: 'contact.html?topic=出店のご相談' });
+    $('spaces').innerHTML = tenant.spaces.map((t) => `<tr data-id="${esc(`${t.wing}/${t.name}`)}">${cols.map(([, get], i) => (i ? `<td>${esc(get(t))}</td>` : `<th scope="row"><a href="${vacantHref}">${esc(get(t))}</a></th>`)).join('')}</tr>`).join('');
+    figure(building(false, { vacantHref }), {
+      list: $('spaces'), numberOf: () => '', vacantOnly: true, vacantHref, focusable: false,
+      keys: (t) => [['空き区画', t.offer[0], true], ['店舗', t.quiet[0]], ['関係者のみ', t.staff]],
+    });
     for (const key of ['support', 'steps']) {
       $(key).innerHTML = list(tenant[key]);
       $(`${key}-sec`).hidden = !tenant[key].length;
@@ -288,3 +355,14 @@ const pages = {
 };
 
 pages[document.body.dataset.page]?.();
+
+if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { rootMargin: '0px 0px -12% 0px' });
+  document.querySelectorAll('.sec > header, .bleed, .walk > div, .band > div').forEach((el) => {
+    if (el.getBoundingClientRect().top < innerHeight) return;
+    el.classList.add('wait');
+    io.observe(el);
+  });
+}

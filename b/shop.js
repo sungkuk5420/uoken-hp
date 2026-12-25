@@ -3,6 +3,7 @@ import { esc, yen, weekdays, closedText, hoursText, placeText, param, findShop, 
 import { weekHours } from '../hours.js';
 import { onDemoChange, readDemo } from '../demo-state.js';
 import { mountChrome, reveal, img, statusHtml, everyMinute, vtName, floorLabel, jstMinutes, toMin, jstClock, placeShort, planHtml, siteRatio, telHref, urlLabel, PHOTO_NOTE } from './site.js';
+import { mountModel, canName, ON_BG2 } from './model.js';
 
 mountChrome();
 const main = document.getElementById('main');
@@ -86,7 +87,9 @@ function render() {
     .sort((a, b) => Boolean(a.paused) - Boolean(b.paused) || (b.wing === shop.wing) - (a.wing === shop.wing)).slice(0, 3);
   main.innerHTML = `
   <section class="shop-hero">
-    <div class="ph">${img(shop.photo, shop.name, { lazy: false, vt: vtName('shop', shop.id), w: 1200, h: 900, note: shop.category })}${shop.photo ? `<small class="ph-note">${PHOTO_NOTE}</small>` : ''}</div>
+    ${shop.photo
+      ? `<div class="ph">${img(shop.photo, shop.name, { lazy: false, vt: vtName('shop', shop.id), w: 1200, h: 900, note: shop.category })}<small class="ph-note">${PHOTO_NOTE}</small></div>`
+      : `<div class="ph hero-loc" aria-hidden="true" style="view-transition-name:${vtName('shop', shop.id)}"><div class="model" id="model"></div><div class="loc"><div class="loc-map plan" style="--ratio:${siteRatio}">${planHtml(floors[0])}</div><p class="hero-loc-f serif">${floorLabel(floors[0])}</p></div></div>`}
     <div class="wrap shop-hero-in">
       <ol class="crumb" aria-label="現在の位置"><li><a href="index.html">トップ</a></li><li><a href="shops.html">ショップ</a></li><li aria-current="page">${esc(shop.name)}</li></ol>
       <p class="row-meta"><span class="f">${esc(placeShort(shop))}</span><span>${esc(shop.category)}</span></p>
@@ -168,6 +171,12 @@ function render() {
     </div>
   </section>`;
   main.querySelectorAll(`.loc [data-shop="${CSS.escape(shop.id)}"]`).forEach((el) => el.classList.add('here'));
+  if (!shop.photo) mountModel(document.getElementById('model'), main.querySelector('.hero-loc'), {
+    theme: { ...ON_BG2, floors: { default: ['#364854', '#c9d3d9'] }, paused: ['#2f404c', '#b2c1cb'], vacant: ['#263946', '#b2c1cb'], hot: ['#f1eee6', '#0b1620'], rim: '#ffffff', mute: 0.3 },
+    numberOf: (s) => (s.id === shop.id ? s.name : ''), // 옆에 번호 목록이 없다. 좁은 화면에서는 이 점포의 이름만 쓴다
+    onReady: (m) => m?.select(shop.id),
+    onPick: (u) => { if (u.id !== shop.id && (!u.shop || canName(document.getElementById('model')))) location.href = u.shop ? `shop.html?id=${encodeURIComponent(u.id)}` : 'tenant.html'; },
+  });
   reveal();
 }
 

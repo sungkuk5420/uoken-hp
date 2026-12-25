@@ -9,27 +9,29 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
   <link rel="stylesheet" href="../../a/site.css">
   <style>
+    :root { --side: 20px; --top: 14px; }
+    @media (min-width: 735px) and (min-height: 501px) { :root { --side: 44px; --top: 32px; } }
     [hidden] { display: none !important; }
     html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
     canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-    .bar { position: fixed; inset: 0 0 auto 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: max(12px, env(safe-area-inset-top)) 16px 12px; pointer-events: none; }
+    .bar { position: fixed; inset: 0 0 auto 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: max(var(--top), env(safe-area-inset-top)) var(--side) 12px; pointer-events: none; }
     .bar > * { pointer-events: auto; }
-    .bar a { padding: 8px 12px; margin-left: -12px; font-family: var(--mincho); font-size: 17px; letter-spacing: .2em; }
+    .bar a { padding: 8px 12px; margin-left: -12px; font-family: var(--mincho); font-size: 21px; letter-spacing: .18em; }
     [data-mode="walk"] :is(.bar a, #hint) { background: rgb(243 240 232 / .85); } /* 간판 위에 겹쳐도 읽히게 */
     .seg { display: flex; border: 1px solid var(--ink); background: var(--paper); }
     .seg button { min-width: 64px; min-height: 44px; padding: 0 14px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 13px; letter-spacing: .1em; cursor: pointer; }
     .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-    #floors { position: fixed; right: 16px; top: 50%; z-index: 2; flex-direction: column-reverse; transform: translateY(-50%); }
+    #floors { position: fixed; right: var(--side); top: 50%; z-index: 2; flex-direction: column-reverse; transform: translateY(-50%); }
     #floors button { min-width: 48px; font-family: var(--latin); font-style: italic; font-size: 20px; }
-    #hint { position: fixed; left: 50%; transform: translateX(-50%); width: max-content; max-width: 100%; padding: 4px 12px; box-sizing: border-box; bottom: max(20px, env(safe-area-inset-bottom)); z-index: 1; margin: 0; text-align: center; font-size: 12px; letter-spacing: .12em; color: var(--sub); pointer-events: none; }
+    #hint { position: fixed; left: 50%; transform: translateX(-50%); width: max-content; max-width: 100%; padding: 4px 12px; box-sizing: border-box; bottom: max(20px, env(safe-area-inset-bottom)); z-index: 1; margin: 0; text-align: center; font-size: 13px; letter-spacing: .1em; color: var(--sub); pointer-events: none; }
     #sheet { position: fixed; inset: auto 0 0 0; z-index: 3; padding: 24px 20px max(24px, env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--ink); }
     #sheet h2 { font-size: 24px; letter-spacing: .1em; }
     #sheet .status { text-align: left; margin: 6px 0; }
     #sheet .status[data-status="paused"], #sheet .status[data-status="vacant"] { color: var(--shu); }
     #sheet .sub-name { color: var(--sub); font-size: 13px; }
     #sheet small { color: var(--sub); font-size: 12px; }
-    #legend { position: fixed; left: 16px; top: calc(max(12px, env(safe-area-inset-top)) + 56px); z-index: 1; display: flex; flex-wrap: wrap; gap: 4px 14px; max-width: min(560px, calc(100% - 96px)); margin: 0; padding: 0; list-style: none; font-size: 11px; letter-spacing: .08em; color: var(--sub); pointer-events: none; }
-    #legend i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px; border: 1px solid rgb(25 26 28 / .35); }
+    #legend { position: fixed; left: var(--side); top: calc(max(var(--top), env(safe-area-inset-top)) + 58px); z-index: 1; display: flex; flex-wrap: wrap; gap: 4px 18px; max-width: min(620px, calc(100% - 104px)); margin: 0; padding: 0; list-style: none; font-size: 13px; letter-spacing: .08em; color: var(--sub); pointer-events: none; }
+    #legend i { display: inline-block; width: 12px; height: 12px; margin-right: 7px; vertical-align: -1px; border: 1px solid rgb(25 26 28 / .2); }
     #legend .lg-note { flex-basis: 100%; }
     #sheet p { margin: 0; font-size: 14px; }
     #sheet .acts { display: flex; flex-wrap: wrap; gap: 8px 32px; margin-top: 12px; }
@@ -37,12 +39,12 @@
     #close { position: absolute; right: 8px; top: 8px; width: 44px; height: 44px; border: 0; background: none; font-size: 22px; cursor: pointer; }
     #fail { position: fixed; inset: 0; z-index: 4; margin: 0; background: var(--paper); display: grid; place-content: center; justify-items: center; padding: 24px; text-align: center; }
     /* 좁은 화면에서는 층 단추가 건물을 가리지 않게 범례 옆에 둔다 */
-    @media (max-width: 734px) { #floors { top: calc(max(12px, env(safe-area-inset-top)) + 54px); transform: none; } }
+    @media (max-width: 734px) { #floors { top: calc(max(var(--top), env(safe-area-inset-top)) + 58px); transform: none; } #legend { font-size: 12px; gap: 3px 12px; } }
     /* 눕힌 스마트폰: 범례를 왼쪽에 좁게 세워 건물과 겹치지 않게 한다 */
     @media (max-height: 500px) { #legend { max-width: 150px; } }
-    @media (min-width: 735px) { #sheet { inset: auto auto 24px 24px; width: 380px; border: 1px solid var(--ink); } }
+    @media (min-width: 735px) { #sheet { inset: auto auto 40px var(--side); width: 380px; border: 1px solid var(--ink); } }
   </style>
-  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.js" } }</script>
+  <script type="importmap">{ "imports": { "three": "../../vendor/three/three.module.min.js", "three/addons/controls/OrbitControls.js": "../../vendor/three/OrbitControls.js" } }</script>
 </head>
 <body>
   <canvas id="c" aria-label="潮さい市場の西館と本館の立体図。ドラッグで回転、店舗をタップで詳細"></canvas>

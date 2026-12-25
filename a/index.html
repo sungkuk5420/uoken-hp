@@ -33,18 +33,20 @@
       <p><span class="k">お知らせ</span><a href="news.html" id="today-news">&nbsp;</a></p>
     </section>
 
-    <section class="sec">
-      <header><p class="label">01<i>About</i></p><h2><span class="word">潮さい市場</span>について</h2></header>
+    <section class="sec lead-in">
+      <header><p class="label" lang="en">About</p><h2><span class="word">潮さい市場</span>について</h2></header>
       <div class="text">
         <div id="about"></div>
         <dl class="wide wings" id="wings"></dl>
         <a class="more" href="guide.html">施設案内を見る</a>
-        <figure class="photo wide-photo"><img src="../photos/port.jpg" alt="沼津港に並ぶ漁船" loading="lazy"></figure>
       </div>
     </section>
+    <figure class="photo bleed"><img src="../photos/port.jpg" alt="沼津港に並ぶ漁船" loading="lazy"></figure>
 
     <section class="sec">
-      <header><p class="label">02<i>Shops</i></p><h2>ショップ</h2><p class="lede">食事、スイーツ、体験。<br>営業時間は店舗ごとに異なります。</p></header>
+      <header><p class="label" lang="en">Shops</p><h2>ショップ</h2><p class="lede">食事、スイーツ、体験。<br>営業時間は店舗ごとに異なります。</p>
+        <!-- 줄에 마우스나 초점이 오면 그 점포의 사진으로 바뀐다 -->
+        <div class="peek" id="peek" aria-hidden="true"></div></header>
       <div>
         <ul class="shops" id="cards"></ul>
         <a class="more" href="shops.html">写真で見る・絞り込む</a>
@@ -52,26 +54,32 @@
     </section>
 
     <section class="sec">
-      <header><p class="label">03<i>Floor guide</i></p><h2>フロアガイド</h2><p class="lede">西館と本館、<br>どの階に何があるか。</p></header>
+      <header><p class="label" lang="en">Floor guide</p><h2>フロアガイド</h2><p class="lede">西館と本館、<br>どの階に何があるか。</p></header>
       <div>
         <div class="floor-wrap">
           <div class="building" id="building"></div>
-          <div class="floors" id="floors"></div>
+          <div>
+            <div class="tabs" id="floor-tabs" role="group" aria-label="階をえらぶ" data-3d></div>
+            <div class="floors" id="floors"></div>
+          </div>
         </div>
-        <p class="note">配置図をもとにした略図です。区画の大きさはおおよそで、灰色の区画は関係者のみの場所です。番号の店舗をえらぶと、その店舗のページがひらきます。</p>
+        <p class="note">配置図をもとにした略図です。区画の大きさはおおよそで、番号のない灰色の区画は関係者のみの場所です。番号の店舗をえらぶと、その店舗のページがひらきます。</p>
         <a class="more" href="floor.html">フロアごとに見る</a>
       </div>
     </section>
 
     <section class="walk">
-      <p class="label">Virtual tour<i>試作</i></p>
-      <h2>スマートフォンで、<br>館内を歩く。</h2>
-      <p>お越しになる前に、立体の建物を回して、通路を歩いて。どこに何があるかを確かめられます。</p>
-      <a class="more" href="../demo/tour/">3D で館内を見る</a>
+      <div>
+        <p class="label"><span lang="en">Virtual tour</span><i>試作</i></p>
+        <h2>スマートフォンで、<br>館内を歩く。</h2>
+        <p>お越しになる前に、立体の建物を回して、通路を歩いて。どこに何があるかを確かめられます。</p>
+        <a class="more" href="../demo/tour/">3D で館内を見る</a>
+      </div>
+      <div class="walk-fig" id="walk-fig" aria-hidden="true" inert></div>
     </section>
 
     <section class="sec">
-      <header><p class="label">04<i>News</i></p><h2>お知らせ</h2></header>
+      <header><p class="label" lang="en">News</p><h2>お知らせ</h2></header>
       <div>
         <ul class="news" id="news-list"></ul>
         <a class="more" href="news.html">お知らせの一覧</a>
@@ -79,10 +87,10 @@
     </section>
 
     <section class="sec">
-      <header><p class="label">05<i>Access</i></p><h2>アクセス</h2><p class="lede">静岡県沼津市・沼津港</p></header>
+      <header><p class="label" lang="en">Access</p><h2>アクセス</h2><p class="lede">静岡県沼津市・沼津港</p></header>
       <div>
-        <div class="access">
-          <figure class="photo" style="aspect-ratio: 4 / 3"><img src="../photos/gate.jpg" alt="沼津港の大型展望水門 びゅうお" loading="lazy"></figure>
+        <div class="access stack">
+          <figure class="photo"><img src="../photos/gate.jpg" alt="沼津港の大型展望水門 びゅうお" loading="lazy"></figure>
           <dl id="access-list"></dl>
         </div>
         <a class="more" href="access.html">アクセスと駐車場</a>
@@ -90,10 +98,11 @@
     </section>
 
     <section class="band">
-      <p class="label">For tenants</p>
-      <h2>出店をお考えの方へ</h2>
-      <p>沼津港の潮さい市場で、お店をひらきませんか。西館2階の空き区画をご案内します。</p>
-      <a class="more" href="tenant.html">出店のご案内</a>
+      <div><p class="label" lang="en">For tenants</p><h2>出店をお考えの方へ</h2></div>
+      <div>
+        <p>沼津港の潮さい市場で、お店をひらきませんか。西館2階の空き区画をご案内します。</p>
+        <a class="more" href="tenant.html">出店のご案内</a>
+      </div>
     </section>
   </main>
 

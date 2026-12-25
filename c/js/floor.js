@@ -1,8 +1,9 @@
 import { facility, shops, tenant } from '../../data.js';
 import { esc, live, closedText, hoursText, placeText, param, findShop, wingName } from '../../shared.js';
 import { onDemoChange } from '../../demo-state.js';
-import { $, chrome, now, floorsUp, floorBadge, statusHtml, shopRow, setupTabs, markTabs, setupSheet, openSheet, shopsOnFloor, floorsOf, pic } from './ui.js';
+import { $, chrome, now, floorsUp, floorBadge, statusHtml, shopRow, setupTabs, markTabs, setupSheet, openSheet, shopsOnFloor, floorsOf, byFloor, nameHtml, pic } from './ui.js';
 import { planSvg } from './plan.js';
+import { setupModel } from './model.js';
 
 chrome();
 
@@ -33,13 +34,26 @@ const tabs = setupTabs($('#ftabs'), (i) => {
   render();
 });
 
+const ORDER = byFloor(shops);
+const no = (s) => String(ORDER.indexOf(s) + 1);
+const numbered = () => shopsOnFloor(cur).length > 2;
+
+let isFlat = false;
 let planW = 0;
 function drawPlan(d) {
+  if (!isFlat) return;
   planW = $('#plan').clientWidth;
   const { svg, keys } = planSvg(cur, d, planW, { selId });
   $('#plan').innerHTML = svg;
   $('#plan-key').hidden = !keys.length;
   $('#plan-key').innerHTML = keys.map((s, i) => `<li><button type="button" data-id="${esc(s.id)}"><span class="k">${i + 1}</span>${esc(s.name)}${s.paused ? '(休業中)' : ''}</button></li>`).join('');
+}
+function drawLegend() {
+  const vac = vacants(cur).length;
+  $('#legend').innerHTML = isFlat
+    ? `<p class="plan-note"><span><i class="k-dot" aria-hidden="true"></i>いま営業中</span>${vac ? '<span><i class="k-vac" aria-hidden="true"></i>空き区画</span>' : ''}<span><i class="k-staff" aria-hidden="true"></i>関係者のみ・共用部</span></p>
+      <p class="note">配置図をもとにした目安です。区画の大きさ・形は実際と異なる場合があります。</p>`
+    : `<p class="note">左右にドラッグすると向きが変わります。はじめの向きでは奥が北側です。<br>配置図をもとにした目安です。区画の大きさ・形は実際と異なる場合があります。</p>`;
 }
 
 function render() {
@@ -48,33 +62,58 @@ function render() {
   $('#fpanel').setAttribute('aria-labelledby', `tab-${cur}`);
   const fi = info(cur);
   const selShop = shopsOnFloor(cur).find((s) => s.id === selId);
-  const vac = vacants(cur);
-  const lists = facility.wings.map((w) => {
-    const list = shopsOnFloor(cur, w.id);
-    const wv = vac.filter((v) => v.wing === w.id);
-    if (!list.length && !wv.length) return '';
-    return `<section class="fwing" aria-labelledby="fw-${w.id}">
+  const wings = facility.wings.map((w) => ({ w, list: shopsOnFloor(cur, w.id), vac: vacants(cur).filter((v) => v.wing === w.id) })).filter((x) => x.list.length || x.vac.length);
+  $('#fhd').innerHTML = `<div class="fpanel-hd">${floorBadge(cur, 'l')}<div><h2>${esc(fi?.name ?? `${cur}階`)}</h2>${fi ? `<p>${esc(fi.text)}</p>` : ''}</div></div>
+    ${selShop ? `<p class="found"><b>${esc(selShop.name)}</b> の位置を表示しています(${esc(placeText(selShop))})</p>` : ''}`;
+  $('#idx').innerHTML = wings.map(({ w, list, vac }) => `<div><p class="idx-w">${esc(w.name)}</p><ul>${
+    list.map((s) => `<li><button type="button" class="idx-b" data-id="${esc(s.id)}">${numbered() ? `<span class="k">${no(s)}</span>` : ''}<span class="idx-n">${nameHtml(s.name)}</span>${statusHtml(s, d)}</button></li>`).join('')}${
+    vac.map((v) => `<li><button type="button" class="idx-b" data-vac="${esc(v.name)}" data-wing="${esc(v.wing)}"><span class="idx-n">${esc(v.name)}</span><span class="st st-off"><span>${esc(v.status)}</span></span></button></li>`).join('')}</ul></div>`).join('');
+  $('#lists').innerHTML = wings.map(({ w, list, vac }) => `<section class="fwing" aria-labelledby="fw-${w.id}">
       <h3 id="fw-${w.id}">${esc(w.name)}<small>${cur}階</small></h3>
       ${list.length ? `<ul class="slist">${list.map((s) => shopRow(s, d, { sel: s.id === selId })).join('')}</ul>` : ''}
-      ${wv.length ? `<p class="vac-note"><b>${esc(wv.map((v) => v.name).join('・'))}</b> は空き区画です。出店者を募集しています。<a href="tenant.html">出店のご案内</a></p>` : ''}
-    </section>`;
-  }).join('');
-  $('#fpanel').innerHTML = `<div class="floor-layout">
-    <div class="fpanel-hd" style="grid-area:intro">${floorBadge(cur, 'l')}<div><h2>${esc(fi?.name ?? `${cur}階`)}</h2>${fi ? `<p>${esc(fi.text)}</p>` : ''}</div></div>
-    <div class="plan-col">
-      ${selShop ? `<p class="found"><b>${esc(selShop.name)}</b> の位置を表示しています(${esc(placeText(selShop))})</p>` : ''}
-      <div class="plan" id="plan"></div>
-      <ol class="plan-key" id="plan-key"></ol>
-      <p class="plan-note"><span><i class="k-dot" aria-hidden="true"></i>いま営業中</span>${vac.length ? '<span><i class="k-vac" aria-hidden="true"></i>空き区画</span>' : ''}<span><i class="k-staff" aria-hidden="true"></i>関係者のみ・共用部</span></p>
-      <p class="note">配置図をもとにした目安です。区画の大きさ・形は実際と異なる場合があります。</p>
-    </div>
-    <div style="grid-area:list">${lists}</div>
-  </div>`;
+      ${vac.length ? `<p class="vac-note"><b>${esc(vac.map((v) => v.name).join('・'))}</b> は空き区画です。出店者を募集しています。<a href="tenant.html">出店のご案内</a></p>` : ''}
+    </section>`).join('');
+  drawLegend();
   drawPlan(d);
+  $('#model').classList.toggle('no-chip', !numbered()); // 이름을 바로 쓰는 층에서는 이름을 한 번 더 띄우지 않는다
+  model.setFloor(cur);
+  mark(selId);
 }
+
+const keyOf = (b) => b.dataset.id ?? `${b.dataset.wing}/${b.dataset.vac}`;
+const idxOf = (id) => [...$('#idx').querySelectorAll('.idx-b')].find((b) => keyOf(b) === id);
+let shownId = '';
+function mark(id) { // 계속 켜 둔다: 모형과 목록을 같이
+  shownId = id;
+  model.select(id);
+  hover(null);
+}
+function hover(id) { $('#idx').querySelectorAll('.idx-b').forEach((b) => { const k = keyOf(b); b.classList.toggle('is-on', k === id || k === shownId); }); }
+
+const model = setupModel($('#model'), {
+  floor: cur, numberOf: (s) => (numbered() ? no(s) : s.name),
+  onPick: (u) => { const b = idxOf(u.id); if (b) openUnit(b); },
+  onHover: (u) => hover(u?.id),
+  onLabels: (m) => $('#idx').classList.toggle('by-no', m === 'number'),
+}, (flat) => {
+  isFlat = flat;
+  $('.stage').classList.toggle('is-flat', flat);
+  $('#model').hidden = flat;
+  $('#plan').hidden = !flat;
+  $('#plan-key').hidden = !flat;
+  drawLegend();
+  drawPlan(now());
+});
+
+const pointed = (e) => { const b = e.target.closest?.('.idx-b'); if (b) return keyOf(b); const a = e.target.closest?.('.srow'); return a ? new URL(a.href).searchParams.get('id') : null; };
+$('#fpanel').addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse' && !e.target.closest('#model')) model.highlight(pointed(e)); });
+$('#fpanel').addEventListener('pointerleave', () => model.highlight(null));
+$('#fpanel').addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) model.highlight(pointed(e)); });
+$('#fpanel').addEventListener('focusout', () => model.highlight(null));
 
 const dlg = $('#unit-sheet');
 setupSheet(dlg);
+dlg.addEventListener('close', () => mark(selId));
 function openUnit(g) {
   const d = now();
   const s = shops.find((x) => x.id === g.dataset.id);
@@ -99,14 +138,15 @@ function openUnit(g) {
       <p class="note">${esc(tenant.pending)}</p>
       <a class="btn btn-p btn-wide" href="tenant.html">出店のご案内を見る</a>`;
   } else return;
-  openSheet(dlg, g);
+  mark(keyOf(g)); // 창이 열려 있는 동안 누른 자리를 켜 둔다
+  openSheet(dlg, { focus() { g.focus({ preventScroll: true }); if (document.activeElement !== g) $('#fpanel').focus({ preventScroll: true }); } });
 }
-$('#fpanel').addEventListener('click', (e) => { const g = e.target.closest('.unit, .plan-key button'); if (g) openUnit(g); });
+$('#fpanel').addEventListener('click', (e) => { const g = e.target.closest('.unit, .plan-key button, .idx-b'); if (g) openUnit(g); });
 $('#fpanel').addEventListener('keydown', (e) => {
   const g = e.target.closest('.unit');
   if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openUnit(g); }
 });
 
 render();
-addEventListener('resize', () => { if (!dlg.open && $('#plan').clientWidth !== planW) drawPlan(now()); });
+addEventListener('resize', () => { if (isFlat && !dlg.open && $('#plan').clientWidth !== planW) drawPlan(now()); });
 onDemoChange(() => { if (!dlg.open) render(); });

@@ -27,10 +27,14 @@ function renderNow(d) {
     : `<div><p class="now-label">いま営業中の店舗はありません</p><p class="now-msg">${active.some((s) => live(s, d).status === 'after') ? '本日の営業はすべて終了しました' : '本日は営業する店舗がありません'}</p></div>`;
 }
 
+const wide = matchMedia('(min-width: 960px)');
+let drawn = false; // 막대를 그리는 움직임은 처음 한 번만
+
 function renderTimeline(d) {
   const start = Math.floor(Math.min(...active.map((s) => toMin(s.open))) / 60) * 60;
   const end = Math.ceil(Math.max(...active.map((s) => toMin(s.close))) / 60) * 60;
   const pct = (m) => ((m - start) / (end - start)) * 100;
+  const nm = jstMinutes(d);
   const hours = [];
   for (let m = start; m < end; m += 60) hours.push(m);
 
@@ -38,11 +42,12 @@ function renderTimeline(d) {
     const { status, label } = live(s, d);
     const wait = label.match(/・(\d+組待ち)$/)?.[1];
     let lane;
-    if (s.paused) lane = '<span class="tl-off is-paused">休業中</span>';
-    else if (status === 'closed') lane = `<span class="tl-off${label === '本日臨時休業' ? ' is-warn' : ''}">${label === '本日臨時休業' ? '臨時休業' : '定休日'}</span>`;
+    if (s.paused) lane = '<span class="tl-off is-paused"><span>休業中</span></span>';
+    else if (status === 'closed') lane = `<span class="tl-off${label === '本日臨時休業' ? ' is-warn' : ''}"><span>${label === '本日臨時休業' ? '臨時休業' : '定休日'}</span></span>`;
     else {
       const pos = `left:${pct(toMin(s.open))}%;width:${pct(toMin(s.close)) - pct(toMin(s.open))}%`;
-      lane = `<span class="tl-bar${status === 'open' ? ' is-open' : ''}" style="${pos}"></span><span class="tl-txt${status === 'open' ? ' is-open' : ''}" style="${pos}"><span>${esc(s.open)}–${esc(s.close)}</span></span>`;
+      const e = ((nm - toMin(s.open)) / (toMin(s.close) - toMin(s.open))) * 100;
+      lane = `<span class="tl-bar${status === 'open' ? ' is-open' : ''}" style="${pos};--e:${e.toFixed(2)}%"></span><span class="tl-txt${status === 'open' ? ' is-open' : ''}" style="${pos}"><span>${esc(s.open)}–${esc(s.close)}</span></span>`;
     }
     return `<li><a class="tl-row${s.paused ? ' is-paused' : ''}" href="shop.html?id=${encodeURIComponent(s.id)}">
       <span class="tl-name"><span class="tl-fl">${floorsOf(s).map((f) => floorBadge(f, 's')).join('')}</span><span><span class="tl-nm">${nameHtml(s.name)}</span>${wait ? `<span class="tl-wait" aria-hidden="true">${esc(wait)}</span>` : ''}</span></span>
@@ -56,14 +61,16 @@ function renderTimeline(d) {
     return `<li class="tl-group"><p class="tl-wing">${esc(w.name)}</p><ol>${ordered.map(row).join('')}</ol></li>`;
   }).join('');
 
-  const nm = jstMinutes(d);
   const inRange = nm >= start && nm <= end;
   const p = Math.min(100, Math.max(0, pct(nm)));
-  const side = p < 12 ? ' is-l' : p > 88 ? ' is-r' : '';
+  const side = p < (wide.matches ? 5 : 20) ? ' is-l' : p > (wide.matches ? 95 : 80) ? ' is-r' : '';
   const nowLabel = inRange ? `いま ${hm(nm)}` : nm < start ? `← いま ${hm(nm)}` : `いま ${hm(nm)} →`;
 
-  $('#tl').innerHTML = `<div class="tl">
-    <div class="tl-head" aria-hidden="true"><span>店舗</span><div class="tl-axis">${hours.map((m) => `<span class="${(m - start) % 180 ? 't-minor' : ''}" style="left:${pct(m)}%">${m / 60}時</span>`).join('')}</div><span class="tl-hstat">いまの状況</span></div>
+  const near = (m) => { const gap = Math.abs(pct(m) + (m === start ? (wide.matches ? 1.5 : 6) : 0) - p); // 첫 눈금은 왼쪽 맞춤이라 글자 가운데가 오른쪽에 있다
+    return inRange && gap < (wide.matches ? 4 : 11) ? ' t-near' : ''; };
+
+  $('#tl').innerHTML = `<div class="tl${drawn ? '' : ' is-first'}">
+    <div class="tl-head" aria-hidden="true"><span>店舗</span><div class="tl-axis">${hours.map((m) => `<span class="${(m - start) % 180 ? 't-minor' : ''}${near(m)}" style="left:${pct(m)}%">${m / 60}時</span>`).join('')}</div><span class="tl-hstat">いまの状況</span></div>
     <ul class="tl-rows">${groups}</ul>
     <div class="tl-grid" aria-hidden="true">${hours.slice(1).map((m) => `<i style="left:${pct(m)}%"></i>`).join('')}
       <span class="tl-nowlabel${side}" style="left:${p}%">${nowLabel}</span>${inRange ? `<span class="tl-now" style="left:${p}%"></span>` : ''}</div>
@@ -71,6 +78,7 @@ function renderTimeline(d) {
   <p class="tl-legend" aria-hidden="true"><span><i class="k-open"></i>営業中</span><span><i></i>営業時間</span><span><i class="k-off"></i>休業・休み</span><span><i class="k-now"></i>現在時刻</span></p>
   ${inRange ? '' : `<p class="tl-out">現在 ${hm(nm)} は、表の時間帯(${hm(start)}〜${hm(end)})の${nm < start ? '前' : '後'}です。</p>`}
   <p class="tl-out">${esc(facility.hoursNote)}</p>`;
+  drawn = true;
 }
 
 const q = $('#q');
@@ -121,5 +129,6 @@ function render() {
 }
 renderStatic();
 render();
-onDemoChange(render);
+onDemoChange((e) => { if (e?.type !== 'pageshow' || e.persisted) render(); });
+wide.addEventListener('change', render);
 if (!fixedTime()) setInterval(render, 60e3);
