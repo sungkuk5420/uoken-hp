@@ -1,13 +1,17 @@
 import { facility, faq, shops } from '../data.js';
 import { esc, closedText, hoursText } from '../shared.js';
-import { mountChrome, reveal, img, placeShort, telHref } from './site.js';
+import { extHtml, mountExterior } from './exterior.js';
+import { mountNight } from './night.js';
+import { mountChrome, reveal, placeShort, telHref } from './site.js';
 
 mountChrome();
 const $ = (id) => document.getElementById(id);
 $('about-title').textContent = facility.copy;
 $('about').innerHTML = facility.about.map((p) => `<p>${esc(p)}</p>`).join('');
-$('about-photo').innerHTML = img('market', '沼津港の通り');
-$('wings').innerHTML = facility.wings.map((w) => `<li><h3>${esc(w.name)}</h3><p>${esc(w.text)}</p></li>`).join('');
+$('about-photo').innerHTML = '<img src="real/arch.webp" alt="本館の入口。丸い看板に潮さい市場とある" width="1100" height="650" decoding="async">';
+mountNight($('about-photo'), 'arch');
+$('wings').innerHTML = facility.wings.map((w) => `<li><h3>${esc(w.name)}</h3><p>${esc(w.text)}</p>${extHtml(w.id)}</li>`).join('');
+$('wings').querySelectorAll('.ext').forEach((el) => mountExterior(el));
 
 $('hours-note').textContent = facility.hoursNote;
 const showClosed = shops.some((s) => !s.paused && !s.closedNote);

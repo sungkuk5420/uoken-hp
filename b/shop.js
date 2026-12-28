@@ -3,7 +3,9 @@ import { esc, yen, weekdays, closedText, hoursText, placeText, param, findShop, 
 import { weekHours } from '../hours.js';
 import { onDemoChange, readDemo } from '../demo-state.js';
 import { mountChrome, reveal, img, statusHtml, everyMinute, vtName, floorLabel, jstMinutes, toMin, jstClock, placeShort, planHtml, siteRatio, telHref, urlLabel, PHOTO_NOTE } from './site.js';
+import { rise } from './tide.js';
 import { mountModel, canName, ON_BG2 } from './model.js';
+import { extHtml, mountExterior } from './exterior.js';
 
 mountChrome();
 const main = document.getElementById('main');
@@ -77,7 +79,7 @@ const facts = () => [
 
 const floors = shop ? [...new Set(plan.units.filter((u) => u.shop === shop.id).map((u) => u.floor))].sort() : [];
 const locMaps = () => floors.map((f) => `<figure class="loc">
-  <div class="loc-map plan" style="--ratio:${siteRatio}" role="img" aria-label="${floorLabel(f)}の平面図。${esc(shop.name)}は${esc(wingName(shop.wing))}にあります">${planHtml(f)}</div>
+  <div class="loc-map plan" style="--ratio:${siteRatio}" role="img" aria-label="${floorLabel(f)}の平面図。${esc(shop.name)}は${esc(wingName(shop.wing))}にあります">${planHtml(f, { seen: true })}</div>
   <figcaption><span class="serif">${floorLabel(f)}</span><i></i>${esc(shop.name)}</figcaption></figure>`).join('');
 
 function render() {
@@ -99,7 +101,7 @@ function render() {
       ${shop.tags.length ? `<ul class="shop-tags" aria-label="特徴">${shop.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
       ${shop.paused
         ? '<div class="pause-note"><p>ただいま休業中です</p><p>再開の時期は確認中です。</p></div>'
-        : `<p class="shop-status" data-st="${esc(shop.id)}">${statusHtml(shop, now)}</p>`}
+        : `<p class="shop-status"><span data-st="${esc(shop.id)}">${statusHtml(shop, now)}</span><span class="serif">${esc(hoursText(shop))}</span></p>`}
       ${shop.tel || shop.url ? `<p class="shop-act">${shop.tel ? `<a class="btn" href="${telHref(shop.tel)}">電話 ${esc(shop.tel)}</a>` : ''}${shop.url ? siteLink(shop, ' class="btn ghost"') : ''}</p>` : ''}
     </div>
   </section>
@@ -136,10 +138,10 @@ function render() {
         <span class="kicker">Location</span>
         <h2 class="h2" id="loc-title" style="margin-top:14px">館内の場所</h2>
         <p style="margin-top:20px;font-weight:700">${esc(placeText(shop))}</p>
-        <p class="sub small" style="margin-top:6px">図はおおよその配置です。</p>
+        <p class="sub small" style="margin-top:6px">図はおおよその配置です。三角は入口の目安です。</p>
         <p style="margin-top:24px;display:flex;flex-wrap:wrap;gap:8px 28px"><a class="go" href="floor.html#${floorLabel(shop.floor)}">フロアガイド</a><a class="go" href="access.html">アクセス</a></p>
       </div>
-      <div class="loc-list rv">${locMaps()}</div>
+      <div class="loc-list rv">${extHtml(shop.wing)}${locMaps()}</div>
     </div>
   </section>
 
@@ -173,11 +175,13 @@ function render() {
   main.querySelectorAll(`.loc [data-shop="${CSS.escape(shop.id)}"]`).forEach((el) => el.classList.add('here'));
   if (!shop.photo) mountModel(document.getElementById('model'), main.querySelector('.hero-loc'), {
     theme: { ...ON_BG2, floors: { default: ['#364854', '#c9d3d9'] }, paused: ['#2f404c', '#b2c1cb'], vacant: ['#263946', '#b2c1cb'], hot: ['#f1eee6', '#0b1620'], rim: '#ffffff', mute: 0.3 },
-    numberOf: (s) => (s.id === shop.id ? s.name : ''), // 옆에 번호 목록이 없다. 좁은 화면에서는 이 점포의 이름만 쓴다
+    numberOf: (s) => (s.id === shop.id ? s.name : ''),
     onReady: (m) => m?.select(shop.id),
     onPick: (u) => { if (u.id !== shop.id && (!u.shop || canName(document.getElementById('model')))) location.href = u.shop ? `shop.html?id=${encodeURIComponent(u.id)}` : 'tenant.html'; },
   });
+  mountExterior(main.querySelector('.ext'), { shop: shop.id });
   reveal();
+  if (shop.photo) requestAnimationFrame(() => rise(main.querySelector('.shop-hero .ph'), { time: 1.5 }));
 }
 
 function refresh() {

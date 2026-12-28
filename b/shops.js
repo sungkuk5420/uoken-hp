@@ -1,7 +1,8 @@
 import { shops, categories, facility, plan } from '../data.js';
 import { esc, param, live, hoursText, wingName } from '../shared.js';
 import { onDemoChange } from '../demo-state.js';
-import { mountChrome, img, statusHtml, everyMinute, swap, vtName, floorLabel, PHOTO_NOTE } from './site.js';
+import { mountChrome, reveal, img, statusHtml, everyMinute, swap, vtName, floorLabel, PHOTO_NOTE } from './site.js';
+import { ready, rise } from './tide.js';
 
 mountChrome();
 const $ = (id) => document.getElementById(id);
@@ -95,7 +96,9 @@ function hidePeek() {
   peek.classList.remove('on');
   [...peek.children].forEach((i) => { i.style.viewTransitionName = ''; });
   current = '';
+  shown = null;
 }
+let shown = null;
 function setupPeek() {
   if (!fine.matches) { peek.innerHTML = ''; hidePeek(); return; }
   if (peek.childElementCount) return;
@@ -120,11 +123,17 @@ $('list').addEventListener('pointermove', (e) => {
   const id = row?.dataset.id ?? '';
   if (id !== current) {
     current = id;
+    const from = shown;
+    const next = [...peek.children].find((i) => i.dataset.id === id) ?? null;
+    shown = next;
+    const settle = () => { if (shown === next) [...peek.children].forEach((i) => { i.style.opacity = i === next ? '1' : '0'; }); };
     [...peek.children].forEach((i) => {
-      const on = i.dataset.id === id;
-      i.style.opacity = on ? '1' : '0';
+      const on = i === next;
+      i.style.opacity = on || i === from ? '1' : '0';
+      i.style.zIndex = on ? '1' : '0';
       i.style.viewTransitionName = on ? vtName('shop', id) : '';
     });
+    if (next) rise(next, { from, time: from ? .8 : 1.1, onEnd: settle });
     peek.classList.toggle('on', Boolean(id));
   }
   if (!raf) raf = requestAnimationFrame(move);
@@ -143,5 +152,6 @@ function refresh() {
 $('note').textContent = `${PHOTO_NOTE}。${facility.hoursNote}`;
 renderFilters();
 renderList();
+if (!fine.matches) { document.querySelectorAll('.shop-row .ph').forEach((ph) => ph.classList.add('rv')); reveal(); } else $('list').addEventListener('pointerenter', () => [...peek.children].forEach(ready), { once: true });
 everyMinute(refresh);
 onDemoChange(refresh);

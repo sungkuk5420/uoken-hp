@@ -1,7 +1,6 @@
 import { categories, facility, shops } from '../../data.js';
 import { esc, live } from '../../shared.js';
-import { onDemoChange } from '../../demo-state.js';
-import { $, chrome, now, byFloor, favs, shopRow, matchQuery } from './ui.js';
+import { $, chrome, now, byFloor, favs, shopRow, matchQuery, onLive } from './ui.js';
 
 chrome();
 
@@ -60,6 +59,7 @@ function readForm() {
   };
 }
 
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const active = () => !!(st.q || st.cat || st.wing || st.open || st.fav || st.tags.length);
 
 function render() {
@@ -74,13 +74,27 @@ function render() {
       && matchQuery(s, st.q))
     .sort((a, b) => RANK[live(a, d).status] - RANK[live(b, d).status] || ORDER.indexOf(a) - ORDER.indexOf(b));
 
-  $('#list').innerHTML = hits.map((s) => shopRow(s, d, { lead: true })).join('');
+  const list = $('#list');
+  const old = new Map([...list.children].map((li) => [li.dataset.id, { li, box: li.getBoundingClientRect() }]));
+  list.replaceChildren(...hits.map((s) => {
+    const li = old.get(s.id)?.li ?? document.createElement('li');
+    const html = shopRow(s, d, { lead: true }).replace(/^<li>|<\/li>$/g, '');
+    if (li.dataset.html !== html) { li.innerHTML = html; li.dataset.html = html; }
+    li.dataset.id = s.id;
+    return li;
+  }));
+  if (!calm.matches) for (const li of list.children) {
+    const was = old.get(li.dataset.id)?.box;
+    if (!was) continue;
+    const box = li.getBoundingClientRect();
+    const [dx, dy] = [was.left - box.left, was.top - box.top];
+    if (dx || dy) li.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+  }
   $('#count').innerHTML = active()
     ? `全${shops.length}店舗のうち<b class="num">${hits.length}</b>店舗`
     : `全<b class="num">${shops.length}</b>店舗`;
   $('#clear').hidden = !active();
   $('#empty').hidden = hits.length > 0;
-  $('.slist-head').hidden = !hits.length;
   $('#f-tags-n').textContent = st.tags.length ? `${st.tags.length}件選択中` : '';
   $('#empty small').textContent = st.fav && !fav.length
     ? '「行きたい店」はまだありません。店舗のページで「行きたい店に追加」を押すと、ここに並びます。'
@@ -102,4 +116,4 @@ $('#flt').addEventListener('change', () => { readForm(); writeState(); render();
 $('#flt').addEventListener('submit', (e) => { e.preventDefault(); $('#q').blur(); });
 $('#clear').addEventListener('click', () => { clearAll(); $('#q').focus(); });
 $('#clear2').addEventListener('click', () => { clearAll(); $('#q').focus(); });
-onDemoChange(render);
+onLive(render);

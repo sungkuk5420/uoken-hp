@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ショップ｜潮さい市場</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#fbf5e6">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23d2351d'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23fbf5e6' font-family='serif'%3E潮%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/kaisei-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="shops">
+  <a class="skip" href="#main">本文へ進む</a>
+  <p class="draft">デザイン案　写真はイメージです(実際の店舗・商品の写真ではありません)</p>
+  <header class="top" id="top"></header>
+  <main id="main">
+    <header class="page-head ai"><div id="waves"></div><div class="wrap"><h1>ショップ</h1><p>西館と本館の店舗のご案内です。営業時間は店舗ごとに異なります。定休日は各店舗にご確認ください。</p></div></header>
+    <div class="wrap body">
+      <div class="filters"><div class="tabs" id="cats" role="group" aria-label="カテゴリで絞り込む"></div><div class="tabs" id="wings" role="group" aria-label="建物で絞り込む"></div><label class="check"><input type="checkbox" id="open-only">営業中の店舗のみ</label></div>
+      <p class="count" id="count" aria-live="polite">&nbsp;</p>
+      <ul class="wall" id="cards"></ul>
+      <p class="small art-note">旗の絵はデザイン案の演出です。</p>
+      <p class="empty" id="empty" hidden>条件に合う店舗がありません。<button type="button" id="clear">条件をすべて外す</button></p>
+    </div>
+  </main>
+  <footer class="foot" id="foot"></footer>
+  <noscript><p class="draft">このページの表示には JavaScript が必要です。</p></noscript>
+  <script type="module" src="site.js"></script>
+</body>
+</html>

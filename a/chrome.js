@@ -19,8 +19,8 @@ document.getElementById('top').innerHTML = `
   <button class="menu-btn" type="button" aria-haspopup="dialog">メニュー</button>`;
 
 document.getElementById('foot').innerHTML = `
+  <p class="foot-name" role="img" aria-label="${esc(facility.name)}">${[...facility.name].map((ch) => `<span aria-hidden="true"><i>${esc(ch)}</i></span>`).join('')}</p>
   <div class="foot-main"><div>
-  <p class="foot-name">${esc(facility.name)}</p>
   <p>〒${esc(facility.zip)}　${esc(facility.address)}</p>
   <p>お問い合わせ　<a href="tel:${esc(tel)}">${esc(facility.tel)}</a>(受付 ${esc(facility.telHours)})　<a href="mailto:${esc(facility.email)}">${esc(facility.email)}</a></p>
   <p>運営　${esc(facility.operator.name)}</p>

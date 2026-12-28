@@ -27,7 +27,7 @@ const drawPlans = () => [...$('#sp-plan').children].forEach((el, i) => { el.inne
 addEventListener('resize', () => { if (!$('#sp-plan').hidden) drawPlans(); });
 
 const rows = [...$('#spaces').querySelectorAll('tr[data-key]')];
-let picked = null; // 누른 구획. 다시 누르면 풀린다
+let picked = null;
 const mark = (id) => rows.forEach((r) => r.classList.toggle('is-on', r.dataset.key === (id ?? picked)));
 if (plans.length) {
   const model = setupModel($('#model'), { floor: plans[0][0], vacantOnly: true, numberOf: (s) => s.name, onHover: (u) => mark(u?.id), onPick: (u) => { if (u.kind === 'vacant') pick(u.id); } }, (flat) => {

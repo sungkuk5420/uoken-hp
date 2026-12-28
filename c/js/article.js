@@ -17,9 +17,10 @@ if (!n) {
   const newer = news[i - 1];
   const older = news[i + 1];
   const card = (x, label, cls) => `<a class="${cls}" href="article.html?id=${encodeURIComponent(x.id)}"><small>${label}</small><b>${esc(x.title)}</b></a>`;
-  root.innerHTML = `<article class="article ph">
+  root.innerHTML = `<article class="article"><div class="article-top">
+    <a class="back" href="news.html">お知らせ一覧</a>
     <p class="article-meta"><time datetime="${esc(n.date)}">${esc(dateText(n.date))}</time><span class="tag">${esc(n.tag)}</span></p>
-    <h1>${esc(n.title)}</h1>
+    <h1>${esc(n.title)}</h1></div>
     <div class="prose">${n.body.map((p) => `<p>${esc(p)}</p>`).join('')}</div>
     <nav class="pager" aria-label="前後のお知らせ">
       ${older ? card(older, '前のお知らせ', 'is-prev') : ''}

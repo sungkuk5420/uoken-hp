@@ -2,8 +2,8 @@ import { facility, plan, tenant } from '../../data.js';
 import { esc, findShop, live, placeText, wingName } from '../../shared.js';
 import { words } from './ui.js';
 
-const PAD = 1; // 외벽 선이 잘리지 않을 만큼
-const TOP = 28; // 건물 이름 줄
+const PAD = 1;
+const TOP = 28;
 const MAX_W = 760;
 const textW = (t, fs) => [...t].reduce((w, c) => w + (c.charCodeAt(0) < 0x2000 ? 0.56 : 1) * fs, 0);
 function split(t, n) {
@@ -64,7 +64,7 @@ function outline([[x, y, w, h], ...parts]) {
 }
 
 export function planSvg(f, d, width, { selId = '', only, still = false } = {}) {
-  if (!width) return { svg: '', keys: [] }; // 페이지를 떠날 때 폭 0 으로 불리는 일이 있다
+  if (!width) return { svg: '', keys: [] };
   const shown = facility.wings.filter((w) => !only || only.includes(w.id)).map((w) => ({ ...w, ...plan.wings[w.id] }));
   const left = Math.min(...shown.map((w) => w.offsetX));
   const wings = shown.map((w) => ({ ...w, offsetX: w.offsetX - left }));
@@ -73,7 +73,7 @@ export function planSvg(f, d, width, { selId = '', only, still = false } = {}) {
   const SY = S * (S < 12.3 ? 1.45 : 1);
   const H = Math.ceil(Math.max(...wings.map((w) => w.d)) * SY + TOP + PAD * 2);
   const press = still ? '' : 'tabindex="0" role="button"';
-  const keys = []; // 칸이 작아 이름을 못 쓴 점포 → 번호 표지와 아래 목록
+  const keys = [];
 
   const body = wings.map((w) => {
     const px = (rect) => rect.map((v, i) => +(v * (i % 2 ? SY : S)).toFixed(1));

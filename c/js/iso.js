@@ -2,9 +2,9 @@ import { plan } from '../../data.js';
 
 const YAW = (27 * Math.PI) / 180;
 const PITCH = (33 * Math.PI) / 180;
-const LIFT = 27; // 층과 층 사이를 띄운 높이(m)
+const LIFT = 27;
 const WALL = 2.4;
-const GAP = 0.18; // 칸 사이의 틈
+const GAP = 0.18;
 
 const pt = (x, y, z) => [
   x * Math.cos(YAW) - y * Math.sin(YAW),

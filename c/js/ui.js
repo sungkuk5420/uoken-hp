@@ -1,5 +1,6 @@
 import { facility, plan, shops } from '../../data.js';
 import { esc, live, photo, wingName } from '../../shared.js';
+import { onDemoChange } from '../../demo-state.js';
 
 export const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -55,18 +56,45 @@ export const serviceIcon = (name) => ({ トイレ: 'toilet', エレベーター:
 export const floorBadge = (n, size = '') => `<span class="fl${size ? ` fl-${size}` : ''}">${esc(n)}F</span>`;
 export const placeBadge = (s, size = 's') => `<span class="pl"><span class="pl-w">${esc(wingName(s.wing))}</span>${floorsOf(s).map((f) => floorBadge(f, size)).join('')}</span>`;
 
-export function pic(s, cls = '', { w = 400, h = 300, lazy = true, alt = '' } = {}) {
+export function pic(s, cls = '', { w = 400, h = 300, lazy = true, alt = '', over = '' } = {}) {
   const src = photo(s.photo);
-  return `<span class="pic${cls ? ` ${cls}` : ''}" data-cat="${esc(s.category)}"><span class="pic-nm" aria-hidden="true">${esc(s.name)}</span>${src ? `<img src="${esc(src)}" alt="${esc(alt)}" width="${w}" height="${h}"${lazy ? ' loading="lazy"' : ' fetchpriority="high"'} decoding="async">` : ''}</span>`;
+  return `<span class="pic${cls ? ` ${cls}` : ''}" data-cat="${esc(s.category)}"><span class="pic-nm" aria-hidden="true">${esc(s.name)}</span>${src ? `<img src="${esc(src)}" alt="${esc(alt)}" width="${w}" height="${h}"${lazy ? ' loading="lazy"' : ' fetchpriority="high"'} decoding="async">` : ''}${over}</span>`;
 }
 
 export function tone(s, d) {
   const { status, label } = live(s, d);
   return status === 'open' ? 'open' : label === '本日臨時休業' ? 'warn' : 'off';
 }
-export function statusHtml(s, d) {
-  const { label } = live(s, d);
+export function statusHtml(s, d, label = live(s, d).label) {
   return `<span class="st st-${tone(s, d)}"><span class="st-dot" aria-hidden="true"></span><span>${esc(label)}</span></span>`;
+}
+
+const timed = shops.filter((s) => !s.paused);
+export const DAY = [Math.floor(Math.min(...timed.map((s) => toMin(s.open))) / 60) * 60, Math.ceil(Math.max(...timed.map((s) => toMin(s.close))) / 60) * 60];
+const dayPart = (s, d) => Math.min(1, Math.max(0, (jstMinutes(d) - toMin(s.open)) / (toMin(s.close) - toMin(s.open)))).toFixed(3);
+export function dayBar(s, d) {
+  if (s.paused) return '';
+  const [a, b] = [toMin(s.open), toMin(s.close)];
+  const at = (m) => ((m - DAY[0]) / (DAY[1] - DAY[0])) * 100;
+  return `<span class="day${live(s, d).status === 'open' ? ' is-open' : ''}" data-id="${esc(s.id)}" style="--a:${at(a)}%;--w:${at(b) - at(a)}%;--e:${dayPart(s, d)}" aria-hidden="true"><i></i></span>`;
+}
+
+const sameKey = (el) => el.getAttribute('href') ?? el.id + (el.dataset.id ?? '') + (el.dataset.wing ?? '') + (el.dataset.vac ?? '');
+export function keepFocus(draw) {
+  const el = document.activeElement;
+  const box = el?.parentElement?.closest('[id]');
+  draw();
+  if (!box || el.isConnected && document.activeElement === el) return;
+  const key = sameKey(el);
+  [...($(`#${CSS.escape(box.id)}`)?.querySelectorAll(el.tagName) ?? [])].find((x) => sameKey(x) === key)?.focus({ preventScroll: true });
+}
+const stateKey = () => { const d = now(); return shops.map((s) => live(s, d).label).join('|'); };
+export function onLive(draw) {
+  const fn = () => keepFocus(draw);
+  onDemoChange(fn);
+  if (fixedTime()) return;
+  let key = stateKey();
+  setInterval(() => { const k = stateKey(); if (k !== key) { key = k; fn(); } }, 60e3);
 }
 
 const FAV = 'uoken-c-fav';
@@ -96,8 +124,8 @@ export function matchQuery(s, q) {
 
 export function shopRow(s, d, { lead = false, sel = false } = {}) {
   const fav = favs().includes(s.id);
-  return `<li><a class="srow${sel ? ' is-sel' : ''}" href="shop.html?id=${encodeURIComponent(s.id)}">
-    ${pic(s, 'srow-ph', { w: 144, h: 144 })}
+  return `<li><a class="srow${sel ? ' is-sel' : ''}${tone(s, d) === 'open' ? '' : ' is-off'}" href="shop.html?id=${encodeURIComponent(s.id)}">
+    ${pic(s, 'srow-ph', { ...(lead ? { w: 800, h: 500 } : { w: 144, h: 144 }), })}
     <span class="srow-tt"><span class="srow-name">${nameHtml(s.name)}</span>${fav ? '<span class="srow-fav">行きたい店</span>' : ''}${lead ? `<span class="srow-lead">${esc(s.lead)}</span>` : ''}</span>
     <span class="srow-fl">${placeBadge(s)}</span>
     <span class="srow-cat">${esc(s.category)}</span>
@@ -107,7 +135,7 @@ export function shopRow(s, d, { lead = false, sel = false } = {}) {
 
 export async function copyText(text) {
   const wait = new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 1500));
-  try { await Promise.race([navigator.clipboard.writeText(text), wait]); return true; } catch { /* 아래로 */ }
+  try { await Promise.race([navigator.clipboard.writeText(text), wait]); return true; } catch {   }
   const ta = document.createElement('textarea');
   ta.value = text;
   ta.setAttribute('readonly', '');
@@ -174,7 +202,34 @@ const langLinks = (cls) => `<nav class="${cls}" aria-label="Language"><ul>${LANG
 
 const MARK = '<span class="mark" aria-hidden="true">潮</span>';
 
+function board() {
+  const ph = $('.ph');
+  const h1 = ph && $('h1', ph);
+  if (!h1) return;
+  const a = document.createElement('a');
+  a.className = 'ph-now';
+  a.href = 'shops.html?open=1';
+  a.innerHTML = '<span class="ph-t num" aria-hidden="true"></span><span class="st-dot" aria-hidden="true"></span><span class="ph-now-t"></span>';
+  ph.append(a);
+  const paint = () => {
+    const d = now();
+    const n = shops.filter((s) => live(s, d).status === 'open').length;
+    a.firstChild.textContent = hm(jstMinutes(d));
+    a.classList.toggle('is-none', !n);
+    for (const el of document.querySelectorAll('.day[data-id]')) {
+      const s = shops.find((x) => x.id === el.dataset.id);
+      el.classList.toggle('is-open', live(s, d).status === 'open');
+      el.style.setProperty('--e', dayPart(s, d));
+    }
+    a.lastChild.innerHTML = `<span class="sr">${hm(jstMinutes(d))} 現在 </span>${n ? `いま営業中<b class="num">${n}</b>店舗` : 'いま営業中の店舗はありません'}`;
+  };
+  paint();
+  onDemoChange(paint);
+  if (!fixedTime()) setInterval(paint, 60e3);
+}
+
 export function chrome() {
+  board();
   $('#hd').innerHTML = `<div class="wrap hd-in">
     <a class="logo" href="index.html"${cur('index.html')}>${MARK}<b>${esc(facility.name)}</b><small>沼津港</small></a>
     <div class="hd-r">${langLinks('lang')}<nav class="gnav" aria-label="メインメニュー"><ul>${PAGES.map(link).join('')}</ul></nav></div>
@@ -209,6 +264,7 @@ export function chrome() {
     <p class="ft-sub"><a href="../credits.html">写真について</a><a href="../">デザイン案の一覧</a></p>
   </div>`;
   ft.after(bar, dlg);
+  dlg.querySelectorAll('.menu-list li').forEach((li, i) => li.style.setProperty('--i', i));
 
   setupSheet(dlg);
   $('#menu-open').addEventListener('click', (e) => openSheet(dlg, e.currentTarget));

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>お問い合わせ｜潮さい市場</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#fbf5e6">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23d2351d'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23fbf5e6' font-family='serif'%3E潮%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/kaisei-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="contact">
+  <a class="skip" href="#main">本文へ進む</a>
+  <p class="draft">デザイン案　写真はイメージです(実際の店舗・商品の写真ではありません)</p>
+  <header class="top" id="top"></header>
+  <main id="main">
+    <header class="page-head ai"><div id="waves"></div><div class="wrap"><h1>お問い合わせ</h1><p>施設や店舗について、出店のご相談、取材・撮影についてのお問い合わせはこちらへ。</p></div></header>
+    <div class="wrap body contact-in">
+      <section><h2>お電話・メール</h2><dl class="rows" id="contact-info"></dl></section>
+      <div>
+      <section id="step-form"><h2 tabindex="-1">フォームでのお問い合わせ</h2>
+        <form class="form" id="form" novalidate>
+          <div class="field"><label for="f-topic">お問い合わせの種類<em>必須</em></label><select id="f-topic" name="topic" aria-describedby="err-topic"></select><p class="err" id="err-topic"></p></div>
+          <div class="field"><label for="f-name">お名前<em>必須</em></label><input id="f-name" name="name" autocomplete="name" aria-describedby="err-name"><p class="err" id="err-name"></p></div>
+          <div class="field"><label for="f-email">メールアドレス<em>必須</em></label><input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" aria-describedby="err-email"><p class="err" id="err-email"></p></div>
+          <div class="field"><label for="f-tel">電話番号</label><input id="f-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="err-tel"><p class="err" id="err-tel"></p></div>
+          <div class="field"><label for="f-message">お問い合わせ内容<em>必須</em></label><textarea id="f-message" name="message" rows="7" aria-describedby="err-message"></textarea><p class="err" id="err-message"></p></div>
+          <button class="btn" type="submit">確認する</button>
+        </form></section>
+      <section id="step-confirm" hidden><h2 tabindex="-1">ご入力内容の確認</h2><dl class="rows wide" id="confirm-list"></dl><div class="acts"><button class="line-btn" type="button" id="back">修正する</button><button class="btn" type="button" id="send">送信する</button></div></section>
+      <section id="step-done" hidden><h2 tabindex="-1">お問い合わせを受け付けました</h2><p class="notice">デモのため、実際には送信されていません。</p><a class="more" href="index.html">トップへ戻る</a></section>
+      </div>
+    </div>
+  </main>
+  <footer class="foot" id="foot"></footer>
+  <noscript><p class="draft">このページの表示には JavaScript が必要です。</p></noscript>
+  <script type="module" src="site.js"></script>
+</body>
+</html>

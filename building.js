@@ -1,7 +1,7 @@
 const COS = Math.cos(Math.PI / 6);
-const SLAB = 0.4; // 바닥판 두께(m)
-const HEIGHT = { shop: 1.4, vacant: 1.4, staff: 1.4, stairs: 1, court: 0.12, passage: 0.12 }; // 칸 높이(m). 실제보다 낮게 그려 뒤쪽의 계단과 작은 칸이 앞 칸에 가리지 않게 한다
-const FALLBACK = ['#8e8e93', '#636366', '#48484a']; // colors 에 없는 분류도 그림은 그린다(표시용 기본값)
+const SLAB = 0.4;
+const HEIGHT = { shop: 1.4, vacant: 1.4, staff: 1.4, stairs: 1, court: 0.12, passage: 0.12 };
+const FALLBACK = ['#8e8e93', '#636366', '#48484a'];
 const TONE = {
   vacant: ['#fbfaf6', '#e2dccd', '#d3ccba'],
   staff: ['#c9c5bc', '#aaa59a', '#979287'],
@@ -80,14 +80,14 @@ export function buildingSvg(plan, shops, colors, { unit = 10, wingNames = {}, sh
     let main = null;
     const items = plan.units.filter((u) => u.floor === f).map((u) => { const b = { ...rectOf(u), u }; if (!u.part) main = b; return { ...b, main }; });
     let labels = '';
-    let group = null; // 이어 그리는 본체와 part 조각을 한 g 로 묶는다(마우스를 올리면 함께 밝아지게)
+    let group = null;
     for (const item of paintOrder(items)) {
       const { u } = item;
       const b = u.part ? overlapInto(item, item.main) : item;
       if (group !== item.main) body += `${group ? '</g>' : ''}<g class="b-unit">`;
       group = item.main;
-      const h = u.kind === 'stairs' && !first ? HEIGHT.passage : HEIGHT[u.kind] ?? 0; // 위층의 계단은 내려가는 자리라 바닥만 그린다
-      if (first && u.kind === 'stairs') body += box(b, z - SLAB, z, FLOOR_TONE); // 건물 바닥판 밖에 있는 계단
+      const h = u.kind === 'stairs' && !first ? HEIGHT.passage : HEIGHT[u.kind] ?? 0;
+      if (first && u.kind === 'stairs') body += box(b, z - SLAB, z, FLOOR_TONE);
       const [cx, cy] = [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2];
       if (u.kind === 'shop') {
         const s = shopOf[u.shop];

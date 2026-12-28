@@ -1,20 +1,20 @@
 import * as THREE from './vendor/three/three.module.min.js';
 
-const WALL = 1.25, WALL_LOW = 0.5; // 벽 높이(m): 점포, 빈 구획. 안쪽 바닥이 보이게 눈높이 아래에서 잘랐다
-const SLAB = 0.22; // 바닥판 두께
-const WALL_UNDER = 0.7; // 계단 밑 구획의 벽
-const RISE = WALL + SLAB; // 2층이 1층 위에 얹힐 때의 높이
-const MARGIN = { side: 1.5, front: 2.9 }; // 건물 둘레의 받침 여백. 앞쪽에는 건물 이름을 쓴다
-const EDGE = 0.35; // 바닥판이 벽보다 나온 길이
+const WALL = 1.25, WALL_LOW = 0.5;
+const SLAB = 0.22;
+const WALL_UNDER = 0.7;
+const RISE = WALL + SLAB;
+const MARGIN = { side: 1.5, front: 2.9 };
+const EDGE = 0.35;
 
 const MATERIAL = {
-  wallT: 0.24, baseT: 0.9,             // 벽·받침 두께(m)
-  hatch: [1.1, 0.02, 0.17],            // 빈 구획의 빗금: 간격(m), 굵기(간격에 대한 비), 농도
-  joint: 1,                            // 중정 줄눈·테라스 널의 진하기(1 이 기본, 0 이면 민무늬)
-  light: [0.6, 0.36, 0.05],            // 벽·옆면의 밝기: 바탕, 해를 받는 쪽, 위를 보는 면
-  depth: [0.62, 0.62],                 // 그늘이 shade 색으로 가라앉는 정도: 옆면, 바닥(벽이 드리운 내부 그림자)
-  glow: 0,                             // 켜진 구획의 안쪽 벽이 바닥 빛을 되받는 세기(0 은 없음, 1 이 가장 밝다)
-  props: true,                         // 사람·테라스 자리
+  wallT: 0.24, baseT: 0.9,
+  hatch: [1.1, 0.02, 0.17],
+  joint: 1,
+  light: [0.6, 0.36, 0.05],
+  depth: [0.62, 0.62],
+  glow: 0,
+  props: true,
 };
 
 export const THEMES = {
@@ -48,7 +48,7 @@ export function treads(plan, u, n = 12) {
   const [x, y, w, d] = (plan.units.find((o) => o.kind === 'stairs' && o.wing === u.wing && o.floor > u.floor && o.up === u.up) ?? u).rect;
   const row = (count, at) => Array.from({ length: count }, (_, i) => at(i));
   const all = u.up === 'turn'
-    ? [ // 동쪽 줄로 남쪽까지 반 층 오르고, 참에서 돌아 서쪽 줄로 올라온다
+    ? [
       ...row(n / 2, (i) => ({ rect: [x + w / 2, y + d * (0.31 + (0.38 * i) / (n / 2)), x + w, y + d * (0.31 + (0.38 * (i + 1)) / (n / 2))], h: (i + 1) / n })),
       { rect: [x, y + d * 0.69, x + w, y + d], h: 0.5 },
       ...row(n / 2, (i) => ({ rect: [x, y + d * (0.69 - (0.38 * (i + 1)) / (n / 2)), x + w / 2, y + d * (0.69 - (0.38 * i) / (n / 2))], h: 0.5 + (i + 1) / n })),
@@ -94,7 +94,7 @@ function loops(rects, cuts) {
       pts.push(e.a);
       if (e.b.join() === home) break;
       const next = from.get(e.b.join());
-      const turn = [Math.sign(e.a[1] - e.b[1]), Math.sign(e.b[0] - e.a[0])]; // 모서리만 맞닿은 두 칸은 자기 칸 쪽으로 돈다
+      const turn = [Math.sign(e.a[1] - e.b[1]), Math.sign(e.b[0] - e.a[0])];
       const k = next.findIndex((n) => Math.sign(n.b[0] - n.a[0]) === turn[0] && Math.sign(n.b[1] - n.a[1]) === turn[1]);
       [e] = next.splice(Math.max(k, 0), 1);
     }
@@ -142,24 +142,24 @@ void main() {
   vec3 n = normalize(vN);
   vec2 uv = vec2((vP.x - uBox.x) / uBox.z, 1.0 - (vP.z - uBox.y) / uBox.w);
   if (uGround > 0.0) {
-    vec2 m = min(uv, 1.0 - uv) * uBox.zw;                          // 그림 가장자리에서 그림자가 잘려 보이지 않게 옅어진다
+    vec2 m = min(uv, 1.0 - uv) * uBox.zw;
     float s = max(0.0, 1.0 - texture2D(uMap, uv).r - 0.05) * smoothstep(0.0, 4.0, min(m.x, m.y));
     gl_FragColor = vec4(uShade, clamp(s * uGround, 0.0, 1.0) * uAlpha);
     return;
   }
-  if (uPat > 3.5) {                                                // 켜진 구획의 안쪽 벽: 바닥에서 올라온 빛이 위로 갈수록 옅어진다
+  if (uPat > 3.5) {
     gl_FragColor = vec4(mix(uColor, uBg, uDim), uAlpha * uGlow * mix(1.0, 0.25, smoothstep(0.0, 1.25, vH)));
     return;
   }
   float side = uLight.x + uLight.y * max(dot(n, uSun), 0.0) + uLight.z * n.y;
-  side *= mix(0.86, 1.0, smoothstep(0.0, 1.1, vH));              // 바닥에 닿는 곳은 조금 어둡다
+  side *= mix(0.86, 1.0, smoothstep(0.0, 1.1, vH));
   float flatTop = smoothstep(0.90, 0.99, n.y);
-  float light = uPat >= 0.0 ? texture2D(uMap, uv).r : 1.0;        // 바닥은 구워 둔 그림자를 읽는다
+  float light = uPat >= 0.0 ? texture2D(uMap, uv).r : 1.0;
   float shade = mix(side, light, flatTop);
   vec3 c = uColor;
-  if (uPat > 0.5 && uPat < 1.5) c *= 1.0 - 0.075 * uJoint * max(line(vP.x / 1.2, 0.012), line(vP.z / 1.2, 0.012));  // 중정: 판석 줄눈
-  if (uPat > 1.5 && uPat < 2.5) c = mix(c, uShade, uHatch.z * line((vP.x + vP.z) / uHatch.x, uHatch.y));  // 빈 구획: 빗금
-  if (uPat > 2.5) c *= 1.0 - 0.085 * uJoint * line(vP.x / 0.4, 0.03);                                           // 테라스: 널
+  if (uPat > 0.5 && uPat < 1.5) c *= 1.0 - 0.075 * uJoint * max(line(vP.x / 1.2, 0.012), line(vP.z / 1.2, 0.012));
+  if (uPat > 1.5 && uPat < 2.5) c = mix(c, uShade, uHatch.z * line((vP.x + vP.z) / uHatch.x, uHatch.y));
+  if (uPat > 2.5) c *= 1.0 - 0.085 * uJoint * line(vP.x / 0.4, 0.03);
   c = mix(mix(c, uShade, mix(uDepth.x, uDepth.y, flatTop)), c, shade);
   gl_FragColor = vec4(mix(c, uBg, uDim), uAlpha);
 }`;
@@ -176,7 +176,7 @@ span.b3d-t{pointer-events:none;color:var(--b3-sub);font-size:12px}
 button.b3d-t{cursor:pointer;font-weight:700;border-radius:2px}
 button.b3d-t::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
 button.b3d-t:focus-visible{outline:2px solid currentColor;outline-offset:3px}
-.b3d-t small{display:block;font-size:11px;font-weight:500;line-height:1.4;opacity:.86}
+.b3d-t small{display:block;font-size:12px;font-weight:500;line-height:1.4;opacity:.86}
 .b3d-t .n{display:block;font:var(--b3-num)}
 .b3d-t.out{color:var(--b3-ink)!important}
 span.b3d-t.wing{font:600 15px/1 var(--b3-wing);letter-spacing:.14em;color:var(--b3-ink)}
@@ -184,7 +184,8 @@ span.b3d-t.fl{font:var(--b3-num);font-size:30px;color:var(--b3-ink)}
 span.b3d-t.b3d-chip{padding:4px 8px;border-radius:2px;font-size:12px!important;font-weight:600;transition:none}
 .b3d-home{position:absolute;right:0;bottom:0;min-height:44px;padding:0 14px;border:0;background:none;color:var(--b3-ink);font:500 12px/1 var(--b3-font);letter-spacing:.06em;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px;cursor:pointer;transition:opacity .25s}
 .b3d-home[hidden]{display:block;visibility:hidden;opacity:0}
-.b3d.narrow .b3d-t{font-size:12px}.b3d.narrow span.b3d-t{font-size:11px}.b3d.narrow .b3d-t small{font-size:10.5px}
+.b3d.narrow .b3d-t{font-size:12px}.b3d.narrow .b3d-t small{line-height:1.15;letter-spacing:0}
+.b3d.narrow button.b3d-t::after{width:max(100%,56px);height:max(100%,56px)}
 .b3d.narrow span.b3d-t.wing{font-size:13px}.b3d.narrow span.b3d-t.fl{font-size:24px}
 @media (prefers-reduced-motion:reduce){.b3d-t,.b3d-home{transition:none}}`;
 
@@ -208,7 +209,7 @@ export function mountBuilding3d(host, opts) {
   const floors = [...new Set(plan.units.map((u) => u.floor))].sort((a, b) => a - b);
   const maxX = Math.max(...wings.map((w) => w.rect[2])), maxZ = Math.max(...wings.map((w) => w.rect[3]));
   const foot = [-MARGIN.side, -MARGIN.side, maxX + MARGIN.side, maxZ + MARGIN.front];
-  const mapBox = grow(foot, 5); // 그림자를 굽는 범위
+  const mapBox = grow(foot, 5);
   const shopOf = (id) => shops.find((s) => s.id === id);
 
   const units = [];
@@ -344,7 +345,7 @@ export function mountBuilding3d(host, opts) {
       renderer.clear();
       for (const [d, w] of dirs) {
         light.position.copy(d).multiplyScalar(80).add(light.target.position);
-        light.intensity = Math.PI / d.y; // 그늘이 없으면 어느 방향에서나 1 이 되게
+        light.intensity = Math.PI / d.y;
         renderer.setRenderTarget(shot);
         renderer.render(s, top);
         add.uniforms.w.value = w;
@@ -452,7 +453,7 @@ export function mountBuilding3d(host, opts) {
   const toScreen = (x, y, z) => { const [a, b] = proj(x, y, z); return [(a - fit.x) * fit.s + fit.cx, fit.cy - (b - fit.y) * fit.s]; };
   function toPlan(px, py, y) {
     const a = (px - fit.cx) / fit.s + fit.x, b = (fit.cy - py) / fit.s + fit.y;
-    const t = (y - b * up.y) / dir.y; // right 는 늘 수평이다
+    const t = (y - b * up.y) / dir.y;
     return [a * right.x + b * up.x + t * dir.x, a * right.z + b * up.z + t * dir.z];
   }
   function unitAt(px, py) {
@@ -486,14 +487,14 @@ export function mountBuilding3d(host, opts) {
     laid = true;
     const [W, Hh] = size, narrow = W < 520, boxes = [];
     host.classList.toggle('narrow', narrow);
-    for (const t of tags) t.el.hidden = false; // 감춰진 글자는 크기가 0 으로 재어져 아무 데나 들어간다. 다시 감추는 일은 placeAll 이 한다
+    for (const t of tags) t.el.hidden = false;
     const m = labelMode === 'number' || narrow ? 'number' : 'name';
     if (m !== mode) { mode = m; onLabels?.(m); }
     const rectOf = (x, y, w, h) => [x - w / 2, y - h / 2, x + w / 2, y + h / 2];
     const near = (a, b, m) => a[0] < b[2] + m && a[2] > b[0] - m && a[1] < b[3] + m && a[3] > b[1] - m;
     const hits = (a, m = 3) => boxes.some((b) => near(a, b, m));
     const inside = (u, L, x, y, w, h, low = 0.05, high = 0.3) => [[0, low], [u.wall, high]].every(([z, slack]) => [-1, 0, 1].every((i) => [-1, 1].every((j) => { const p = toPlan(x + (i * w) / 2, y + (j * h) / 2, L.lift + z); return u.rects.some((r) => within(grow(r, slack), ...p)); })))
-      && [-1, 1].every((i) => [-1, 1].every((j) => { const v = coverAt(x + (i * w) / 2, y + j * h * 0.35); return !v?.id || v === u; })); // 앞 칸의 벽 위에 얹히지도 않아야 한다
+      && [-1, 1].every((i) => [-1, 1].every((j) => { const v = coverAt(x + (i * w) / 2, y + j * h * 0.35); return !v?.id || v === u; }));
     const measure = (t) => [t.el.offsetWidth, t.el.offsetHeight];
     for (const t of tags) if (t.level) {
       const [w, h] = measure(t), grid = [-0.5, -0.25, 0, 0.25, 0.5];
@@ -526,12 +527,12 @@ export function mountBuilding3d(host, opts) {
       t.wait = numbered ? tries[0] : [[name], thin];
       late.unshift(t);
     }
-    for (const t of late) if (t.unit.pick) boxes.push(rectOf(t.x, t.y, 12, 12)); // 선의 끝점을 다른 글자가 덮지 않게
+    for (const t of late) if (t.unit.pick) boxes.push(rectOf(t.x, t.y, 12, 12));
     const items = [];
     for (const t of late.filter((v) => v.unit.pick)) {
       rows(t.el, ...t.wait);
       const [w, h] = measure(t), { x, y, unit: u } = t, cands = [];
-      let clean = 0; // 아무것에도 걸치지 않는 자리가 넉넉하면 더 먼 곳은 보지 않는다
+      let clean = 0;
       for (const r of [14, 22, 30, 38, 48, 60, 74, 90, 110]) if (clean < 20) for (let k = 0; k < 16; k++) {
         const a = (k * Math.PI) / 8, nx = x + Math.cos(a) * (r + w / 2), ny = y + Math.sin(a) * (r + h / 2 - 8), box = rectOf(nx, ny, w, h);
         if (box[0] < 3 || box[2] > W - 3 || box[1] < 0 || box[3] > Hh || hits(box)) continue;
@@ -554,7 +555,7 @@ export function mountBuilding3d(host, opts) {
         place(t);
         return { cost: Math.abs(fx - 0.32) * 80, at: t.at, box: rectOf(t.x, t.y, ...measure(t)), line: [] };
       });
-      items.unshift({ t, cands: [...cands.filter((c) => !hits(c.box)), { ...cands[0], cost: 900, box: null }] }); // 자리가 적은 것부터 놓아야 빨리 끝난다
+      items.unshift({ t, cands: [...cands.filter((c) => !hits(c.box)), { ...cands[0], cost: 900, box: null }] });
     }
     const clash = (a, b) => a.box && b.box && (near(a.box, b.box, 8) || a.line.some(([x, y]) => near([x, y, x, y], b.box, 2)) || b.line.some(([x, y]) => near([x, y, x, y], a.box, 2)));
     const rest = items.map((_, i) => items.slice(i).reduce((n, v) => n + v.cands[0].cost, 0)).concat(0);
@@ -583,13 +584,13 @@ export function mountBuilding3d(host, opts) {
         t.at = [r[0] + (r[2] - r[0]) * fx, t.at[1], r[1] + (r[3] - r[1]) * fz];
         place(t);
         const raise = u.kind === 'staff' ? WALL : 0.1;
-        const fits = [-1, 1].every((i) => [-1, 1].every((j) => { const p = toPlan(t.x + (i * w) / 2, t.y + (j * h) / 2, L.lift + raise); const v = coverAt(t.x + (i * w) / 2, t.y + j * h * 0.35); return within(grow(r, 0.4), ...p) && (!v?.id || v === u); })); // 앞 칸의 벽 위에 얹히지 않게
-        return fits && !hits(rectOf(t.x, t.y, w, h), 8); // 점포 이름과 한 줄로 이어져 읽히지 않게
+        const fits = [-1, 1].every((i) => [-1, 1].every((j) => { const p = toPlan(t.x + (i * w) / 2, t.y + (j * h) / 2, L.lift + raise); const v = coverAt(t.x + (i * w) / 2, t.y + j * h * 0.35); return within(grow(r, 0.4), ...p) && (!v?.id || v === u); }));
+        return fits && !hits(rectOf(t.x, t.y, w, h), 8);
       });
       t.off = !spot;
       if (spot) boxes.push(rectOf(t.x, t.y, w, h));
     }
-    svg.replaceChildren(...tags.filter((t) => t.out && !t.off).flatMap((t) => { t.line = document.createElementNS(NS, 'line'); t.dot = document.createElementNS(NS, 'circle'); /* 점은 바닥색 위에 찍힌다 */ t.dot.setAttribute('r', '2'); t.dot.style.fill = t.unit.ink; return [t.line, t.dot]; }));
+    svg.replaceChildren(...tags.filter((t) => t.out && !t.off).flatMap((t) => { t.line = document.createElementNS(NS, 'line'); t.dot = document.createElementNS(NS, 'circle');   t.dot.setAttribute('r', '2'); t.dot.style.fill = t.unit.ink; return [t.line, t.dot]; }));
   }
   function shownFloor(t) {
     const L = levels.find((l) => l.floor === t.floor);
@@ -640,7 +641,7 @@ export function mountBuilding3d(host, opts) {
   let shown = reduced.matches;
   function draw(now) {
     frame = 0;
-    if (!size[0] || !host.clientWidth) return; // 숨겨져 있으면 글자 크기를 잴 수 없다. 다시 보이면 resize 가 그린다
+    if (!size[0] || !host.clientWidth) return;
     const dt = last ? Math.min((now - last) / 1000, 0.1) : 1 / 60;
     let busy = false;
     const go = (from, to, speed) => {
@@ -702,8 +703,10 @@ export function mountBuilding3d(host, opts) {
   let drag = null, dragged = false;
   const local = (e) => { const r = host.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   const targetOf = (e) => {
-    const t = tags.find((v) => v.unit?.pick && v.el.contains(e.target)), u = unitAt(...local(e));
-    return t && (t.out || !u?.pick) ? t.unit : u;
+    const [px, py] = local(e), u = unitAt(px, py), gap = (v) => Math.hypot(px - v.x - v.dx, py - v.y - v.dy);
+    let t = tags.find((v) => v.unit?.pick && v.el.contains(e.target));
+    if (t && host.classList.contains('narrow')) for (const v of tags) if (v.unit?.pick && !v.el.hidden && gap(v) < Math.min(28, gap(t))) t = v;
+    return t && (!u?.pick || (t.out && (gap(t) < 22 || !host.classList.contains('narrow')))) ? t.unit : u;
   };
   const setHover = (u) => {
     const id = u?.pick && lit(levels.find((l) => l.floor === u.floor)) ? u.id : null;
@@ -719,7 +722,7 @@ export function mountBuilding3d(host, opts) {
       if (e.isPrimary && !e.button && !back.contains(e.target)) drag = { id: e.pointerId, x: e.clientX, y: e.clientY, az: goal.az, el: goal.el, on: false, mouse: e.pointerType === 'mouse' };
     },
     pointermove(e) {
-      if (drag?.id === e.pointerId && !e.buttons) end(e); // 바깥에서 손을 뗐다
+      if (drag?.id === e.pointerId && !e.buttons) end(e);
       if (drag?.id === e.pointerId) {
         const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
         if (!drag.on && Math.hypot(dx, dy) > 6) { drag.on = dragged = true; host.setPointerCapture(e.pointerId); host.classList.add('is-drag'); setHover(null); }
@@ -733,8 +736,8 @@ export function mountBuilding3d(host, opts) {
     pointerup: end, pointercancel: end,
     pointerleave() { if (!drag) setHover(null); },
     click(e) {
-      if ((dragged && e.detail) || back.contains(e.target)) return; // 끌기를 마친 뒤의 click 은 버린다
-      const u = e.detail === 0 ? tags.find((t) => t.el === e.target.closest?.('button'))?.unit : targetOf(e); // detail 0: 키보드
+      if ((dragged && e.detail) || back.contains(e.target)) return;
+      const u = e.detail === 0 ? tags.find((t) => t.el === e.target.closest?.('button'))?.unit : targetOf(e);
       if (!u) return;
       if (!lit(levels.find((l) => l.floor === u.floor))) { onFloor?.(u.floor); return; }
       if (u.pick) onPick?.(info(u));

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>潮さい市場｜沼津港</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#fbf5e6">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23d2351d'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23fbf5e6' font-family='serif'%3E潮%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/kaisei-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="home">
+  <a class="skip" href="#main">本文へ進む</a>
+  <p class="draft">デザイン案　写真はイメージです(実際の店舗・商品の写真ではありません)</p>
+  <header class="top" id="top"></header>
+  <main id="main">
+    <section class="stage" id="stage" aria-label="潮さい市場の3D空間">
+      <picture class="poster" id="poster"></picture>
+      <div class="space" id="space"></div>
+      <div class="copy" id="copy">
+        <h1 id="hero-copy"></h1>
+        <p id="hero-lead"></p>
+        <div class="acts">
+          <button class="btn enter" id="enter" type="button" disabled aria-busy="true"><span>市場のなかを歩く</span></button>
+          <a class="line-btn to-today" href="#t-today">今日の営業を見る</a>
+          <button class="line-btn" type="button" data-vr hidden>VR で見る</button>
+          <p class="no3d" id="no3d" hidden>この端末では3Dを表示できません。<a href="floor.html">フロアガイド</a>をご覧ください。</p>
+        </div>
+      </div>
+      <div class="clock">
+        <p><span id="hour-word">いま</span><strong id="hour-now">--:--</strong><span id="hour-count"></span></p>
+        <label><span class="vh">時刻を動かして、空と店のあかりを見る</span><input type="range" id="hour" min="8" max="19" step="0.1" value="12"></label>
+        <p class="clock-foot"><span>8:00</span><button type="button" id="hour-reset" hidden>いまに戻す</button><span>19:00</span></p>
+        <p class="clock-truth">デザイン案　寸法と配置は目安、旗・明かり・海は演出です</p>
+      </div>
+      <p class="truth">建物は現地の映像をもとにした模型(寸法と配置は目安)。旗や船、明かり、まわりの景色は演出です。</p>
+      <div class="hud" id="hud" hidden>
+        <div class="hud-top">
+          <button class="chip" id="leave" type="button">市場を出る</button>
+          <div class="hud-right">
+            <button class="chip" type="button" data-vr hidden>VR で見る</button>
+            <button class="chip" type="button" popovertarget="jump">店をえらぶ</button>
+            <div class="chips" id="floors" role="group" aria-label="階をえらぶ"><button type="button" data-f="1" aria-pressed="true">1階</button><button type="button" data-f="2" aria-pressed="false">2階</button></div>
+          </div>
+        </div>
+        <i class="reticle" aria-hidden="true"></i>
+        <div class="hud-low">
+          <div class="focus" id="focus" aria-live="polite"></div>
+          <p class="help"><span class="fine">ドラッグで見まわす　矢印キー・WASD で歩く　床の印を押すとそこへ</span><span class="touch">なぞって見まわす　床の印を押すとそこへ</span></p>
+          <p class="note" id="note" role="status"></p>
+          <button class="chip" id="gyro" type="button" aria-pressed="false" hidden>端末を動かして見る</button>
+        </div>
+        <button class="forward" id="forward" type="button" aria-label="進む(押しているあいだ前へ歩く)"><i aria-hidden="true"></i>進む</button>
+        <div class="jump" id="jump" popover><h2>店をえらぶ</h2><ul id="jump-list"></ul></div>
+      </div>
+      <aside class="card" id="card" role="dialog" aria-labelledby="card-name" hidden><button type="button" class="card-close" id="card-close">閉じる</button><div class="card-body"></div></aside>
+    </section>
+    <section class="today wrap" aria-labelledby="t-today">
+      <header class="sec-head"><h2 id="t-today">今日の営業</h2><p id="today-date"></p></header>
+      <div class="bars" id="bars"></div>
+      <p class="small" id="hours-note"></p>
+    </section>
+    <section class="fleet" aria-labelledby="t-shops">
+      <header class="sec-head wrap"><h2 id="t-shops">店ごとに、一枚の旗</h2><p><a class="more" href="shops.html">ショップの一覧</a></p></header>
+      <ul class="rope" id="flags"></ul>
+      <p class="wrap small art-note">旗の絵はデザイン案の演出です。</p>
+    </section>
+    <section class="about">
+      <div class="wrap about-in">
+        <div class="about-text"><h2><span>潮さい市場</span>について</h2><div id="about"></div></div>
+        <figure class="plan-pic"><a href="floor.html"><img src="art/plan.jpg" alt="上から見た西館と本館の1階。模型の図" width="1400" height="900" loading="lazy"></a><figcaption id="wings"></figcaption><p><a class="more" href="floor.html">フロアガイド</a></p></figure>
+      </div>
+    </section>
+    <section class="two wrap">
+      <div><header class="sec-head"><h2>お知らせ</h2><p><a class="more" href="news.html">一覧</a></p></header><ul class="news" id="news-list"></ul></div>
+      <div><header class="sec-head"><h2>アクセス</h2><p><a class="more" href="access.html">くわしく</a></p></header><dl class="rows" id="access-list"></dl></div>
+    </section>
+    <a class="tenant-band" href="tenant.html"><div class="wrap"><p class="big" id="tenant-lead"></p><p><span id="tenant-spaces"></span><span class="more">出店のご案内</span></p></div></a>
+  </main>
+  <footer class="foot" id="foot"></footer>
+  <noscript><p class="draft">このページの表示には JavaScript が必要です。</p></noscript>
+  <script type="module" src="site.js"></script>
+</body>
+</html>

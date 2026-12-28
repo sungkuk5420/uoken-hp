@@ -1,5 +1,7 @@
 import { facility, plan, shops } from '../data.js';
 import { esc, live, photo, wingName } from '../shared.js';
+import { mountNight } from './night.js';
+import { mirror, rise, ripples, wet } from './tide.js';
 
 const LANGS = [['../en/', 'en', 'English'], ['../ko/', 'ko', '한국어'], ['../zh/', 'zh', '中文']];
 const langLinks = () => LANGS.map(([href, code, label]) => `<a href="${href}" lang="${code}" hreflang="${code}">${label}</a>`).join('');
@@ -17,6 +19,13 @@ export const NAV = [
 
 const PARENT = { 'shop.html': 'shops.html', 'article.html': 'news.html' };
 
+const HEADS = { 'shops.html': ['quay', 'hero'], 'floor.html': ['yard', 'real/court-night.webp'], 'news.html': ['port', 'port'], 'access.html': ['roof', 'real/roof.webp'], 'guide.html': ['court', 'real/court-night.webp'], 'contact.html': ['fuji', 'fuji'] };
+const NOTES = {
+  'floor.html': ['見出しは現地をもとにした模型の絵、明かりは演出。写真はイメージです', '見出しの絵は現地の映像をもとにした模型で、夜の明かりは演出です。写真はイメージで、実際の店舗・商品の写真ではありません。'],
+  'guide.html': ['見出しは現地をもとにした模型の絵。本館入口の写真は昼の現地写真を加工', '見出しの絵は現地の映像をもとにした模型で、夜の明かりは演出です。本館入口の写真は、昼に撮った現地の映像を夜景に加工し、文字や絵の一部を消したものです。'],
+  'access.html': ['見出しの写真は昼の現地写真を夜景に加工。ほかの写真はイメージです', '見出しの写真は、昼に撮った現地の映像を夜景に加工し、看板の文字を消したものです。ほかの写真はイメージです。'],
+};
+
 export const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 const navItems = (current) =>
@@ -26,10 +35,11 @@ const navItems = (current) =>
 export function mountChrome() {
   const file = location.pathname.split('/').pop() || 'index.html';
   const current = PARENT[file] ?? file;
+  const [ribbon, foot] = NOTES[file] ?? ['写真はイメージです(実際の店舗・商品の写真ではありません)', '写真はイメージで、実際の店舗・商品の写真ではありません。'];
 
   document.body.insertAdjacentHTML('afterbegin', `
 <a class="skip" href="#main">本文へ移動</a>
-<p class="ribbon">デザイン案　写真はイメージです(実際の店舗・商品の写真ではありません)</p>
+<p class="ribbon">デザイン案　${ribbon}</p>
 <header class="hd">
   <div class="hd-in">
     <a class="logo" href="index.html"${file === 'index.html' ? ' aria-current="page"' : ''}>
@@ -77,10 +87,21 @@ export function mountChrome() {
     </nav>
   </div>
   <div class="wrap ft-bottom">
-    <p>デザイン案です。写真はイメージで、実際の店舗・商品の写真ではありません。</p>
+    <p>デザイン案です。${foot}</p>
     <p class="ft-links"><a href="../credits.html">写真について</a><a href="../">デザイン案の一覧</a></p>
   </div>
 </footer>`);
+
+  if (wet()) document.documentElement.classList.add('gl');
+  const head = document.querySelector('.page-head');
+  if (HEADS[file] && head) {
+    const [scene, name] = HEADS[file];
+    document.body.classList.add('has-scene'); head.dataset.scene = scene;
+    head.insertAdjacentHTML('afterbegin', `<div class="hero-media head-media" aria-hidden="true"><img class="hero-img" src="${name.startsWith('real/') ? name : photo(name)}" alt="" decoding="async" fetchpriority="high"></div>`);
+    if (name.endsWith('-night.webp')) head.firstElementChild.classList.add('is-model'); else mountNight(head.firstElementChild, scene);
+  }
+  mirror(document.querySelector('.ft-name span'));
+  ripples(document, '.card .ph, .shop-hero .ph, .about-photo.ph, .about-photo .ph, .tour-media .ph, .fl-shops .ph');
 
   const btn = document.querySelector('.menu-btn');
   const menu = document.getElementById('menu');
@@ -91,11 +112,14 @@ export function mountChrome() {
 }
 
 let io;
+addEventListener('pagereveal', (e) => {
+  if (e.viewTransition) document.querySelectorAll('.rv:not(.in)').forEach((el) => { const r = el.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) el.classList.add('in'); });
+});
 export function reveal(root = document) {
   const els = [...root.querySelectorAll('.rv:not(.in)')];
   if (!('IntersectionObserver' in window) || reduced.matches) { els.forEach((el) => el.classList.add('in')); return; }
   io ??= new IntersectionObserver((entries) => {
-    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    entries.forEach((e) => { if (!e.isIntersecting) return; e.target.classList.add('in'); io.unobserve(e.target); if (wet()) (e.target.matches('.ph') ? [e.target] : e.target.querySelectorAll('.ph')).forEach((ph) => rise(ph)); });
   }, { rootMargin: '0px 0px -8% 0px' });
   document.documentElement.classList.add('rv-on');
   els.forEach((el) => io.observe(el));
@@ -191,10 +215,21 @@ export function unitText(u) {
   return u.label ?? '';
 }
 
-export function planHtml(floor, { focus = null, links = false } = {}) {
+const SEEN = {
+  'west/1': { lines: ['M4 10.6V16.5M4.45 10.6V16.5M4.9 10.6V16.5', 'M0 7.7H4.9V10.4H0Z', 'M.8 9.05H4.1M3.6 8.7L4.1 9.05L3.6 9.4', 'M1.5 0V7.6H4', 'M1.5 3.3H.9V5.9H1.5'], dash: ['M1.7 .1V7.6', 'M4.6 16.7H2V22H4.6'], doors: [[4, 5.4, 'e'], [6.7, 7.7, 'n'], [16.55, 11.2, 'e'], [4.6, 18.3, 'e'], [12.8, 14.05, 's']] },
+  'west/2': { lines: ['M4.1 7.8V10.1H14.6V14.4'], dash: [], doors: [] },
+  'main/1': { lines: ['M17.5 0H18.3V.95H17.5ZM17.5 5.7H18.3V6.5H17.5ZM17.5 11.6H18.3V12.3H17.5ZM17.5 17.4H18.3V18.3H17.5Z'], dash: ['M18.6 8.6H21V13.1H18.6Z', 'M17.95 12.35V17.4'], doors: [[18.3, 7.6, 'w'], [9.8, 16.1, 's'], [18.35, 17.1, 'w']] },
+  'main/2': { lines: [], dash: [], doors: [[7, 12.2, 'n']] },
+};
+const seenSvg = (wing, g, floor) => {
+  const s = SEEN[`${wing}/${floor}`]; const turn = { e: 0, s: 90, w: 180, n: 270 };
+  return `<svg class="seen" viewBox="0 0 ${g.w} ${g.d}" aria-hidden="true"><path class="s-l" d="${s.lines.join('')}"/><path class="s-d" d="${s.dash.join('')}"/>${s.doors.map(([x, y, to]) => `<path class="s-in" transform="translate(${x} ${y}) rotate(${turn[to]})" d="M-.75 -.62L.35 0L-.75 .62Z"/>`).join('')}</svg>`;
+};
+
+export function planHtml(floor, { focus = null, links = false, seen = false } = {}) {
   return Object.entries(plan.wings).map(([id, g]) => {
     const cells = units.filter((u) => u.wing === id && u.floor === floor).map((u) => {
-      const [, , w, d] = u.rect; // 이름은 첫 조각의 가운데에 쓴다
+      const [, , w, d] = u.rect;
       const [bx, by, bw, bd] = bounds(u);
       const ell = u.rects.length > 1;
       const shop = u.kind === 'shop' ? shops.find((s) => s.id === u.shop) : null;
@@ -208,7 +243,7 @@ export function planHtml(floor, { focus = null, links = false } = {}) {
       if (links && u.kind === 'vacant') return `<a class="${cls}" style="${style}" tabindex="-1" href="tenant.html" title="${esc(t)}(出店のご案内)">${inner}</a>`;
       return `<span class="${cls}" style="${style}"${shop ? ` data-shop="${esc(shop.id)}"` : ''}>${inner}</span>`;
     }).join('');
-    return `<div class="wing${focus && focus !== id ? ' dim' : ''}" data-wing="${id}" style="--l:${pct(g.offsetX, SITE_W)};--w:${pct(g.w, SITE_W)};--h:${pct(g.d, SITE_D)};--r:${g.w / g.d}">
-      <span class="wing-name">${esc(wingName(id))}</span>${cells}</div>`;
+    return `<div class="wing${seen ? ' has-seen' : ''}${focus && focus !== id ? ' dim' : ''}" data-wing="${id}" style="--l:${pct(g.offsetX, SITE_W)};--w:${pct(g.w, SITE_W)};--h:${pct(g.d, SITE_D)};--r:${g.w / g.d}">
+      <span class="wing-name">${esc(wingName(id))}</span>${cells}${seen ? seenSvg(id, g, floor) : ''}</div>`;
   }).join('');
 }

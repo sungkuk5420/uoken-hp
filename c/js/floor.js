@@ -1,9 +1,9 @@
 import { facility, shops, tenant } from '../../data.js';
 import { esc, live, closedText, hoursText, placeText, param, findShop, wingName } from '../../shared.js';
-import { onDemoChange } from '../../demo-state.js';
-import { $, chrome, now, floorsUp, floorBadge, statusHtml, shopRow, setupTabs, markTabs, setupSheet, openSheet, shopsOnFloor, floorsOf, byFloor, nameHtml, pic } from './ui.js';
+import { $, chrome, now, floorsUp, floorBadge, statusHtml, shopRow, setupTabs, markTabs, setupSheet, openSheet, shopsOnFloor, floorsOf, byFloor, nameHtml, pic, onLive, keepFocus } from './ui.js';
 import { planSvg } from './plan.js';
 import { setupModel } from './model.js';
+import { VIEWS } from './views.js';
 
 chrome();
 
@@ -35,7 +35,7 @@ const tabs = setupTabs($('#ftabs'), (i) => {
 });
 
 const ORDER = byFloor(shops);
-const no = (s) => String(ORDER.indexOf(s) + 1);
+const no = (s) => String(ORDER.findIndex((x) => x.id === s.id) + 1);
 const numbered = () => shopsOnFloor(cur).length > 2;
 
 let isFlat = false;
@@ -53,7 +53,7 @@ function drawLegend() {
   $('#legend').innerHTML = isFlat
     ? `<p class="plan-note"><span><i class="k-dot" aria-hidden="true"></i>いま営業中</span>${vac ? '<span><i class="k-vac" aria-hidden="true"></i>空き区画</span>' : ''}<span><i class="k-staff" aria-hidden="true"></i>関係者のみ・共用部</span></p>
       <p class="note">配置図をもとにした目安です。区画の大きさ・形は実際と異なる場合があります。</p>`
-    : `<p class="note">左右にドラッグすると向きが変わります。はじめの向きでは奥が北側です。<br>配置図をもとにした目安です。区画の大きさ・形は実際と異なる場合があります。</p>`;
+    : `<p class="note">左右にドラッグすると向きが変わります。はじめの向きでは奥が北側です。<br>建物は現地の映像と配置図をもとに描いた目安です。区画の大きさ・形・色は実際と異なる場合があります。</p>`;
 }
 
 function render() {
@@ -75,15 +75,17 @@ function render() {
     </section>`).join('');
   drawLegend();
   drawPlan(d);
-  $('#model').classList.toggle('no-chip', !numbered()); // 이름을 바로 쓰는 층에서는 이름을 한 번 더 띄우지 않는다
+  $('#model').classList.toggle('no-chip', !numbered());
+  if (viewsOf !== cur) drawViews();
   model.setFloor(cur);
+  model.relight();
   mark(selId);
 }
 
 const keyOf = (b) => b.dataset.id ?? `${b.dataset.wing}/${b.dataset.vac}`;
 const idxOf = (id) => [...$('#idx').querySelectorAll('.idx-b')].find((b) => keyOf(b) === id);
 let shownId = '';
-function mark(id) { // 계속 켜 둔다: 모형과 목록을 같이
+function mark(id) {
   shownId = id;
   model.select(id);
   hover(null);
@@ -91,7 +93,7 @@ function mark(id) { // 계속 켜 둔다: 모형과 목록을 같이
 function hover(id) { $('#idx').querySelectorAll('.idx-b').forEach((b) => { const k = keyOf(b); b.classList.toggle('is-on', k === id || k === shownId); }); }
 
 const model = setupModel($('#model'), {
-  floor: cur, numberOf: (s) => (numbered() ? no(s) : s.name),
+  floor: cur, views: true, onView: (id) => look(id), numberOf: (s) => (numbered() ? no(s) : s.name),
   onPick: (u) => { const b = idxOf(u.id); if (b) openUnit(b); },
   onHover: (u) => hover(u?.id),
   onLabels: (m) => $('#idx').classList.toggle('by-no', m === 'number'),
@@ -101,9 +103,44 @@ const model = setupModel($('#model'), {
   $('#model').hidden = flat;
   $('#plan').hidden = !flat;
   $('#plan-key').hidden = !flat;
+  $('#views-t').textContent = flat ? '押すと、その場所から見える様子の図が開きます。' : '記号は図の中の場所です。押すと、その場所に立った目線に変わります。';
+  viewId = null;
+  paintView();
   drawLegend();
   drawPlan(now());
 });
+
+let viewId = null, viewsOf = 0;
+const art = (v) => `img/view-${v.id.toLowerCase()}.webp`;
+function drawViews() {
+  viewsOf = cur;
+  viewId = null;
+  $('#views-list').innerHTML = VIEWS.filter((v) => v.floor === cur).map((v) => `<li><button type="button" class="view-b" data-view="${v.id}" aria-pressed="false"><span class="view-p"><img src="${art(v)}" alt="" width="720" height="450" loading="lazy" decoding="async"><b>${v.id}</b></span><span class="view-n">${esc(v.name)}</span><span class="view-t">${esc(v.text)}</span></button></li>`).join('');
+  paintView();
+}
+function paintView() {
+  const v = VIEWS.find((x) => x.id === viewId);
+  $('#here').hidden = !v;
+  $('#here-t').innerHTML = v ? `<b>${v.id}</b><span>${esc(v.name)}</span>` : '';
+  for (const b of $('#views-list').querySelectorAll('.view-b')) b.setAttribute('aria-pressed', String(b.dataset.view === viewId));
+}
+function look(id, from) {
+  const next = id === viewId ? null : id;
+  if (isFlat || !model.look(next)) { if (id) openView(id, from); return; }
+  viewId = next;
+  paintView();
+  if (next) $('#model').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+$('#views-list').addEventListener('click', (e) => { const b = e.target.closest('.view-b'); if (b) look(b.dataset.view, b); });
+const goUp = () => { const b = $('#views-list').querySelector('[aria-pressed="true"]'), back = $('#here').contains(document.activeElement); look(null); if (back) b?.focus({ preventScroll: true }); };
+$('#here-x').addEventListener('click', goUp);
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && viewId && !dlg.open) goUp(); });
+function openView(id, from) {
+  const v = VIEWS.find((x) => x.id === id);
+  $('#unit-title').textContent = `${v.id} ${v.name}`;
+  $('#unit-body').innerHTML = `<img class="view-big" src="${art(v)}" alt="${esc(v.name)}の図" width="720" height="450"><p class="sheet-lead">${esc(v.text)}</p><p class="note">現地の映像と配置図をもとに描いた図です。寸法・色は目安です。</p>`;
+  openSheet(dlg, from ?? $('#fpanel'));
+}
 
 const pointed = (e) => { const b = e.target.closest?.('.idx-b'); if (b) return keyOf(b); const a = e.target.closest?.('.srow'); return a ? new URL(a.href).searchParams.get('id') : null; };
 $('#fpanel').addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse' && !e.target.closest('#model')) model.highlight(pointed(e)); });
@@ -138,7 +175,7 @@ function openUnit(g) {
       <p class="note">${esc(tenant.pending)}</p>
       <a class="btn btn-p btn-wide" href="tenant.html">出店のご案内を見る</a>`;
   } else return;
-  mark(keyOf(g)); // 창이 열려 있는 동안 누른 자리를 켜 둔다
+  mark(keyOf(g));
   openSheet(dlg, { focus() { g.focus({ preventScroll: true }); if (document.activeElement !== g) $('#fpanel').focus({ preventScroll: true }); } });
 }
 $('#fpanel').addEventListener('click', (e) => { const g = e.target.closest('.unit, .plan-key button, .idx-b'); if (g) openUnit(g); });
@@ -149,4 +186,6 @@ $('#fpanel').addEventListener('keydown', (e) => {
 
 render();
 addEventListener('resize', () => { if (isFlat && !dlg.open && $('#plan').clientWidth !== planW) drawPlan(now()); });
-onDemoChange(() => { if (!dlg.open) render(); });
+let late = false;
+onLive(() => { if (dlg.open) late = true; else render(); });
+dlg.addEventListener('close', () => { if (late) { late = false; setTimeout(() => keepFocus(render)); } });

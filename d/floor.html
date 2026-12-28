@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>フロアガイド｜潮さい市場</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#fbf5e6">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23d2351d'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23fbf5e6' font-family='serif'%3E潮%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/kaisei-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="floor">
+  <a class="skip" href="#main">本文へ進む</a>
+  <p class="draft">デザイン案　写真はイメージです(実際の店舗・商品の写真ではありません)</p>
+  <header class="top" id="top"></header>
+  <main id="main">
+    <header class="page-head asagi"><div id="waves"></div><div class="wrap"><h1>フロアガイド</h1><p>西館と本館、2つの建物の1階と2階。どこに何があるかをご案内します。</p></div></header>
+    <div class="wrap body">
+      <div class="plan-wrap">
+        <div>
+          <div class="plan-box" id="plan"><div class="flat" id="flat"></div><div class="space"></div><div class="names"></div>
+            <div class="tabs plan-tabs" id="floor-tabs" role="group" aria-label="階をえらぶ" hidden><button type="button" data-f="1" aria-pressed="true">1階</button><button type="button" data-f="2" aria-pressed="false">2階</button></div>
+            <div class="turns"><button type="button" data-turn="-1" aria-label="左へ回す">左へ</button><button type="button" data-turn="1" aria-label="右へ回す">右へ</button></div></div>
+          <p class="small">配置図と現地の映像をもとにした略図です。区画の大きさと高さは目安です。灰色の区画は関係者のみの場所、斜め線の区画は休業中の店です。</p>
+        </div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <p class="walk-link"><a class="btn" href="index.html#walk">市場のなかを歩く</a></p>
+      <dl class="rows wide" id="wings"></dl>
+    </div>
+    <div class="wrap" id="floor-list"></div>
+  </main>
+  <footer class="foot" id="foot"></footer>
+  <noscript><p class="draft">このページの表示には JavaScript が必要です。</p></noscript>
+  <script type="module" src="site.js"></script>
+</body>
+</html>

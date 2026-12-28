@@ -1,14 +1,16 @@
 import { facility, shops, news, tenant } from '../data.js';
-import { esc, live, todayText, dateText, wingName, hoursText } from '../shared.js';
+import { esc, live, todayText, dateText, wingName, hoursText, photo } from '../shared.js';
 import { onDemoChange } from '../demo-state.js';
 import { mountChrome, reveal, img, statusHtml, jstClock, everyMinute, vtName, placeShort, planHtml, units, siteRatio, shopNo, jstMinutes, toMin, PHOTO_NOTE } from './site.js';
+import { mountNight } from './night.js';
+import { bend, ready, rise, stop, wet } from './tide.js';
 
 mountChrome();
 const $ = (id) => document.getElementById(id);
+mountNight(document.querySelector('.hero-media'), 'hero', { day: true });
 
-$('hero-area').textContent = facility.area;
-$('hero-title').innerHTML = facility.copy.split(/(?<=、)/).map((t, i) => `<span class="ln"><span style="--i:${i}">${esc(t)}</span></span>`).join('');
-$('hero-lead').textContent = facility.lead;
+$('hero-title').innerHTML = ['沼津港', facility.name].map((t, i) => `<span class="ln"><span style="--i:${i}">${esc(t)}</span></span>`).join('');
+$('hero-lead').textContent = '海鮮丼とプリンは西館へ。壺焼き芋は本館へ。';
 
 const clock = $('clock');
 const tickClock = () => { clock.textContent = jstClock(); };
@@ -64,16 +66,35 @@ $('story-scenes').innerHTML = SCENES.map((c, i) => `
   </article>`).join('');
 $('story-steps').innerHTML = SCENES.map((c) => `<div class="story-step" data-f="${c.f}"></div>`).join('');
 
+const arts = [...document.querySelectorAll('.story-floor')];
+const phs = arts.map((el) => el.querySelector('.ph'));
+let cur = 0;
+let flow = null;
+const setUp = () => arts.forEach((el, i) => el.classList.toggle('up', i <= cur));
+async function flood(from, to) {
+  const lo = Math.min(from, to), hi = Math.max(from, to), dir = to > from ? 1 : -1;
+  if (flow && flow.lo === lo && flow.hi === hi) { flow.dir = dir; if (flow.j) flow.j.dir = dir; return; }
+  const old = flow; flow = null; stop(old?.j);
+  const me = flow = { lo, hi, dir, j: null };
+  arts.forEach((el, i) => el.classList.toggle('up', i <= hi));
+  const j = await rise(phs[hi], { from: phs[lo], dir, time: 1.7, onEnd: () => { if (flow === me) { flow = null; setUp(); } } });
+  if (flow !== me) stop(j); else if (j) { me.j = j; j.dir = me.dir; }
+}
 const setFloor = (f) => {
   document.querySelectorAll('.story [data-f]').forEach((el) => el.classList.toggle('on', el.dataset.f === f));
   const k = SCENES.findIndex((c) => c.f === f);
-  document.querySelectorAll('.story-floor').forEach((el, i) => el.classList.toggle('up', i <= k));
+  if (k === cur) return;
+  const from = cur;
+  cur = k;
+  if (wet() && $('story-steps').offsetHeight) flood(from, k); else setUp();
 };
 if ('IntersectionObserver' in window) {
   const stepIo = new IntersectionObserver((entries) => {
     entries.forEach((e) => { if (e.isIntersecting) setFloor(e.target.dataset.f); });
   }, { rootMargin: '-50% 0px -50% 0px' });
   document.querySelectorAll('.story-step').forEach((el) => stepIo.observe(el));
+  const near = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { near.disconnect(); phs.forEach(ready); } }, { rootMargin: '800px 0px' });
+  near.observe(document.querySelector('.story'));
 }
 $('story-scenes').addEventListener('focusin', (e) => {
   const art = e.target.closest('.story-floor');
@@ -95,7 +116,7 @@ function renderHours() {
       const { status } = live(s, now);
       return `<li class="tt-row is-${status}">
         <a class="tt-name" href="shop.html?id=${encodeURIComponent(s.id)}">${esc(s.name)}</a>
-        <div class="tt-band" aria-hidden="true">${s.paused ? '' : `<i style="left:${at(toMin(s.open)) * 100}%;right:${(1 - at(toMin(s.close))) * 100}%"></i>`}</div>
+        <div class="tt-band" aria-hidden="true">${s.paused ? '' : `<i style="left:${at(toMin(s.open)) * 100}%;right:${(1 - at(toMin(s.close))) * 100}%"></i>`}${n >= 0 && n <= 1 ? `<u style="left:${n * 100}%"></u>` : ''}</div>
         <p class="tt-time">${s.paused ? '' : `<span class="serif">${esc(hoursText(s))}</span>`}${statusHtml(s, now)}</p>
       </li>`;
     }).join('')}</ul>
@@ -106,7 +127,7 @@ $('hours-note').textContent = facility.hoursNote;
 const rail = $('rail');
 rail.innerHTML = shops.map((s) => `
     <li><a class="card${s.paused ? ' is-paused' : ''}" href="shop.html?id=${encodeURIComponent(s.id)}" draggable="false">
-      <div class="ph">${img(s.photo, s.name, { vt: vtName('shop', s.id), w: 800, h: 1000, note: s.category })}</div>
+      <div class="ph rv">${img(s.photo, s.name, { vt: vtName('shop', s.id), w: 800, h: 1000, note: s.category })}</div>
       <div class="card-meta"><span class="f">${esc(placeShort(s))}</span><span>${esc(s.category)}</span></div>
       <p class="card-name">${esc(s.name)}</p>
       <p class="card-lead">${esc(s.lead)}</p>
@@ -133,6 +154,7 @@ function watchEnds() {
   endIo.observe(rail.lastElementChild);
 }
 watchEnds();
+bend(rail);
 const step = () => rail.children[1].offsetLeft - rail.children[0].offsetLeft;
 document.querySelectorAll('.rail-ctrl button').forEach((b) =>
   b.addEventListener('click', () => rail.scrollBy({ left: step() * Number(b.dataset.dir), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })));
@@ -171,7 +193,9 @@ rail.addEventListener('keydown', (e) => {
   if (e.key === 'End') { rail.scrollTo({ left: rail.scrollWidth }); e.preventDefault(); }
 });
 
-$('tour-photo').innerHTML = img('gate', '沼津港の大型展望水門 びゅうお');
+$('tour-photo').innerHTML = `<img class="hero-img" src="${photo('gate')}" alt="沼津港の大型展望水門 びゅうお" width="1280" height="853" loading="lazy" decoding="async">`;
+const tourIo = new IntersectionObserver(([e]) => { if (e.isIntersecting) { tourIo.disconnect(); mountNight($('tour-photo'), 'gate'); } }, { rootMargin: '-15% 0px' });
+tourIo.observe($('tour-photo'));
 $('access-area').textContent = `〒${facility.zip} ${facility.address}`;
 $('access-addr').innerHTML = `${esc(facility.parking)}<br><a href="${esc(facility.mapUrl)}" target="_blank" rel="noopener">Google マップで開く</a>`;
 $('access-list').innerHTML = facility.access.map((a) =>
@@ -180,6 +204,7 @@ $('access-list').innerHTML = facility.access.map((a) =>
 renderNow();
 renderRail();
 renderHours();
+rail.querySelectorAll('.ph.rv').forEach((ph) => { if (ph.getBoundingClientRect().left > innerWidth - 24) ph.classList.remove('rv'); });
 reveal();
 const refresh = () => {
   renderNow();

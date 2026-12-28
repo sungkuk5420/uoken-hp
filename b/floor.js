@@ -3,6 +3,7 @@ import { esc, placeText, wingName } from '../shared.js';
 import { onDemoChange } from '../demo-state.js';
 import { mountChrome, img, statusHtml, everyMinute, vtName, floorLabel, reduced, planHtml, siteRatio, shopNo, unitText, units, bounds, outline, clip, edgeSvg, PHOTO_NOTE } from './site.js';
 import { mountModel } from './model.js';
+import { extHtml, mountExterior } from './exterior.js';
 
 mountChrome();
 const $ = (id) => document.getElementById(id);
@@ -17,9 +18,9 @@ const fromHash = () => {
   return nums.includes(n) ? n : nums[0];
 };
 let sel = fromHash();
-let model = null; // 3D 모형. 뜨지 않으면 null 이고 아래의 입체 그림과 평면도가 보인다
+let model = null;
 
-const heightOf = (u) => (u.kind === 'stairs' && u.floor > nums[0] ? HEIGHT.passage : HEIGHT[u.kind]); // 위층의 계단은 내려가는 자리라 바닥만 그린다
+const heightOf = (u) => (u.kind === 'stairs' && u.floor > nums[0] ? HEIGHT.passage : HEIGHT[u.kind]);
 const HEIGHT = { shop: 2.6, vacant: 2.6, staff: 2.6, stairs: 1.2, court: 0.1, passage: 0.1 };
 const block = (u) => {
   const [x, y, w, d] = bounds(u);
@@ -71,7 +72,7 @@ function panelHtml(f) {
   return `
     <h2 class="fl-num"><span aria-hidden="true">${floorLabel(f.floor)}</span><span class="vh">${esc(f.name)}</span></h2>
     <p class="fl-text">${esc(f.text)}</p>
-    <div class="fl-plan plan" style="--ratio:${siteRatio}" aria-hidden="true">${planHtml(f.floor, { links: true })}</div>
+    <div class="fl-plan plan" style="--ratio:${siteRatio}" aria-hidden="true">${planHtml(f.floor, { links: true, seen: true })}</div>
     ${wings.map((w) => `<section class="fl-wing"><h3 class="h3">${esc(w.name)}</h3><ul class="fl-shops">${w.rows}</ul></section>`).join('')}
     <p class="sub small fl-photo-note">${PHOTO_NOTE}。図はおおよその配置です。</p>
     <div class="fl-tour">
@@ -85,7 +86,7 @@ function select(n, { focus = false, animate = true } = {}) {
   sel = n;
   document.querySelectorAll('.slab').forEach((el) => el.classList.toggle('sel', Number(el.dataset.f) === n));
   $('tower').dataset.sel = n;
-  model?.highlight(null); // 앞 층의 목록에서 가리키던 칸을 놓는다
+  model?.highlight(null);
   model?.setFloor(n);
   document.querySelectorAll('.fl-tab').forEach((t) => {
     const on = Number(t.dataset.f) === n;
@@ -124,15 +125,15 @@ const idOf = (el) => el?.dataset.shop ?? el?.dataset.unit;
 const mark = (id) => document.querySelectorAll('.fl :is([data-shop], [data-unit])').forEach((el) => el.classList.toggle('hot', idOf(el) === id));
 const hot = (id) => { mark(id); model?.highlight(id ?? null); };
 const scene = document.querySelector('.fl');
-const over = (e) => { if (!e.target.closest('#model')) hot(idOf(e.target.closest('[data-shop], [data-unit]'))); }; // 모형 위는 모형이 onHover 로 알린다
+const over = (e) => { if (!e.target.closest('#model')) hot(idOf(e.target.closest('[data-shop], [data-unit]'))); };
 scene.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') over(e); });
 scene.addEventListener('pointerleave', () => hot());
 scene.addEventListener('focusin', over);
-$('model').addEventListener('pointerenter', () => hot()); // 목록에서 바로 넘어와도 앞의 표시가 남지 않게
+$('model').addEventListener('pointerenter', () => hot());
 mountModel($('model'), scene, {
   floor: sel,
   onReady: (m) => { model = m; m?.setFloor(sel); },
-  onLabels: (m) => { scene.dataset.labels = m; }, // 좁으면 점포 이름이 번호로 바뀐다. 그때만 목록에도 번호를 쓴다
+  onLabels: (m) => { scene.dataset.labels = m; },
   onHover: (u) => mark(u?.id),
   onFloor: (f) => select(f),
   onPick: (u) => { location.href = u.shop ? `shop.html?id=${encodeURIComponent(u.id)}` : 'tenant.html'; },
@@ -147,5 +148,7 @@ const refresh = () => {
 };
 
 select(sel, { animate: false });
+$('ext').innerHTML = facility.wings.map((w) => extHtml(w.id)).join('');
+document.querySelectorAll('.ext').forEach((el) => mountExterior(el));
 everyMinute(refresh);
 onDemoChange(refresh);

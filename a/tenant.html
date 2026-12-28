@@ -2,16 +2,20 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>出店のご案内｜潮さい市場</title>
   <meta name="description" content="潮さい市場への出店をお考えの方へ。募集区画とお問い合わせ先。">
-  <!-- 시안 단계라 검색에 걸리지 않게 한다. 공개할 때 지운다. -->
   <meta name="robots" content="noindex">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d3b5c'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23f3f0e8' font-family='serif'%3E潮%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="press.css">
+  <link rel="modulepreload" href="chrome.js"><link rel="modulepreload" href="../data.js"><link rel="modulepreload" href="../shared.js"><link rel="modulepreload" href="../building.js">
+  <script type="module" blocking="render" src="site.js"></script>
+  <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"./*"},"eagerness":"moderate"}]}</script>
 </head>
 <body data-page="tenant">
   <a class="skip" href="#main">本文へ</a>
@@ -20,7 +24,7 @@
 
   <main id="main">
     <ol class="crumb"><li><a href="index.html">トップ</a></li><li>出店のご案内</li></ol>
-    <header class="page-head">
+    <header class="page-head" data-photo="hero">
       <p class="label" lang="en">For tenants</p>
       <h1>出店のご案内</h1>
       <p class="lede"><span id="lead"></span></p>
@@ -42,7 +46,6 @@
         <a class="more" href="floor.html">フロアガイドで場所を見る</a>
       </div>
     </section>
-    <!-- 아래 두 절은 data.js 에 내용이 들어오면 보인다 -->
     <section class="sec" id="support-sec" hidden>
       <header><h2>出店後のサポート</h2></header>
       <ul class="points" id="support"></ul>
@@ -62,6 +65,5 @@
   </main>
 
   <footer id="foot"></footer>
-  <script type="module" src="site.js"></script>
 </body>
 </html>

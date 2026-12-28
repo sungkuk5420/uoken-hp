@@ -2,7 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="description" content="沼津港(静岡県沼津市千本港町)の商業施設「潮さい市場」。西館と本館の店舗の営業時間、フロアガイド、アクセスをご案内します。">
 <title>潮さい市場｜沼津港の食事・スイーツ</title>
@@ -17,14 +18,23 @@
 <a class="skip" href="#main">本文へ移動</a>
 <p class="band"><span>デザイン案　</span><span>写真はイメージです</span><span>(実際の店舗・商品の写真ではありません)</span></p>
 <header class="hd" id="hd"></header>
-<main id="main" class="wrap home" tabindex="-1">
-  <div class="home-top">
-    <section class="now" aria-labelledby="now-h">
-      <p class="now-eyebrow">沼津港 潮さい市場</p>
-      <h1 id="now-h"><span class="keep"><span id="today">本日</span>の営業</span><wbr><span class="now-time keep" id="now-time"></span></h1>
-      <div class="now-panel"><div class="now-box" id="now-box"></div><div class="now-pic"><img src="../photos/gate.jpg" alt="" width="1280" height="853" decoding="async"></div></div>
+<main id="main" class="home" tabindex="-1">
+  <div class="board home-board">
+    <div class="wrap board-top">
+      <section class="now" aria-labelledby="now-h">
+        <h1 id="now-h"><span class="keep"><span id="today">本日</span>の営業</span></h1>
+        <p class="now-clock"><span class="sr" id="now-time"></span><span class="flap" id="clock" aria-hidden="true"></span><small id="clock-sub" aria-hidden="true">現在</small></p>
+        <div class="now-box" id="now-box"></div>
+      </section>
+      <div class="lit" id="lit"><a class="lit-chip" id="lit-chip" href="shops.html" hidden></a><div class="lit-side" id="lit-side" role="group" aria-label="見る建物"><button type="button" data-side="west" aria-pressed="true">西館</button><button type="button" data-side="main" aria-pressed="false">本館</button></div></div>
+    </div>
+    <section class="wrap home-tl" aria-labelledby="tl-h">
+      <div class="sec-hd"><h2 id="tl-h">今日の営業時間</h2><a class="more" href="shops.html?open=1">営業中の店舗</a></div>
+      <div id="tl"></div>
     </section>
+  </div>
 
+  <div class="wrap home-find">
     <section class="search" aria-label="店舗をさがす">
       <form id="search-form" action="shops.html" method="get" role="search">
         <label class="lbl" for="q">店舗をさがす</label>
@@ -33,48 +43,40 @@
           <button class="btn btn-p" type="submit">一覧へ</button>
         </div>
       </form>
-      <nav class="cat-links" aria-label="分類から探す"><span>分類から</span><span class="tags" id="cats"></span></nav>
+      <nav class="cat-links" aria-label="分類から探す"><span>分類から探す</span><span class="cats" id="cats"></span></nav>
       <div class="search-out">
         <p class="search-msg" id="search-msg" role="status"></p>
         <ul class="slist" id="search-list" hidden></ul>
       </div>
     </section>
-  </div>
 
-  <section class="sec home-tl" aria-labelledby="tl-h">
-    <div class="sec-hd"><h2 id="tl-h">今日の営業時間</h2><a class="more" href="shops.html?open=1">営業中の店舗</a></div>
-    <div id="tl"></div>
-  </section>
-
-  <div class="home-info">
-    <section class="sec" aria-labelledby="news-h">
+    <section class="home-news" aria-labelledby="news-h">
       <div class="sec-hd"><h2 id="news-h">お知らせ</h2><a class="more" href="news.html">一覧</a></div>
       <div id="news1"></div>
     </section>
-
-    <section class="sec" aria-labelledby="floor-h">
-      <div class="sec-hd"><h2 id="floor-h">フロアから探す</h2><a class="more" href="floor.html">フロアガイド</a></div>
-      <ul id="floors"></ul>
-    </section>
   </div>
 
-  <div class="home-more">
+  <section class="wrap sec" aria-labelledby="floor-h">
+    <div class="sec-hd"><h2 id="floor-h">フロアから探す</h2><a class="more" href="floor.html">フロアガイド</a></div>
+    <ul class="floors" id="floors"></ul>
+  </section>
+
+  <div class="wrap home-more">
     <section class="sec more-access" aria-labelledby="access-h">
       <div class="sec-hd"><h2 id="access-h">アクセス</h2><a class="more" href="access.html">詳しく</a></div>
       <dl class="dl-rows" id="access"></dl>
     </section>
 
     <section class="sec more-tour" aria-labelledby="tour-h">
-      <div class="sec-hd"><h2 id="tour-h">3D館内ツアー</h2></div>
       <div class="tour">
-        <div><p>建物の中を立体で見て回れます。お越しになる前に、どの階に何があるかを確かめられます。</p>
+        <div class="tour-art"><img src="img/model.webp" alt="" width="1200" height="800" loading="lazy" decoding="async"></div>
+        <div><h2 id="tour-h">3D館内ツアー</h2><p>建物の中を立体で見て回れます。お越しになる前に、どの階に何があるかを確かめられます。</p>
         <div class="btn-row"><a class="btn btn-p" href="../demo/tour/">3Dで見る</a><a class="btn" href="../demo/tour/#walk">歩いて見る</a></div></div>
-        <div class="tour-art"><img src="img/model.webp" alt="" width="1200" height="984" loading="lazy" decoding="async"></div>
       </div>
     </section>
-
-    <figure class="strip" id="strip"></figure>
   </div>
+
+  <figure class="strip" id="strip"></figure>
 </main>
 <footer class="ft" id="ft"></footer>
 </body>

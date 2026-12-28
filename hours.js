@@ -3,7 +3,7 @@ const weekdayOf = (ymd) => new Date(`${ymd}T00:00:00Z`).getUTCDay();
 const isClosed = (shop, ymd) => shop.closedWeekdays.includes(weekdayOf(ymd)) || shop.closedDates.includes(ymd);
 
 export function shopStatus(shop, now = new Date()) {
-  if (shop.paused) return 'paused'; // 휴업 중인 점포는 시간표가 없다
+  if (shop.paused) return 'paused';
   const jst = jstIso(now);
   const hm = jst.slice(11, 16);
   if (isClosed(shop, jst.slice(0, 10))) return 'closed';

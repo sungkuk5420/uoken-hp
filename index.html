@@ -4,84 +4,136 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>潮さい市場 ホームページ｜デザイン案の一覧</title>
-  <!-- 시안 단계라 검색에 걸리지 않게 한다 -->
   <meta name="robots" content="noindex">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23333333'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23ffffff' font-family='sans-serif'%3E潮%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="hub.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500&display=swap&text=A%E7%B4%99%E3%81%A8%E6%98%8E%E6%9C%9D">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@600&display=swap&text=C%E6%A1%88%E5%86%85">
+  <link rel="stylesheet" href="choose.css">
 </head>
 <body>
   <header class="head">
-    <p class="kicker">潮さい市場 ホームページ</p>
-    <h1>デザイン案の一覧</h1>
-    <p class="lede">同じ内容を、3つの見せ方で作りました。どの案も全ページがそろっていて、スマートフォンでもパソコンでもそのまま操作できます。店舗名、場所、営業時間、連絡先は、いただいた資料の内容です。写真はイメージで、実際の店舗・商品の写真ではありません。お知らせはサンプルです。</p>
+    <div class="intro">
+      <p class="kicker">潮さい市場 ホームページ</p>
+      <h1>デザイン案の一覧</h1>
+      <p class="lede">同じ内容を、5つの見せ方で作りました。どの案も、スマートフォンでもパソコンでもそのまま操作できます。店舗名、場所、営業時間、連絡先は、いただいた資料の内容です。店舗と商品の写真はイメージで、実際のものではありません。建物の図面と模型は現地の映像をもとにした略図で、寸法は目安です。B案の2枚だけは、現地の映像から切り出した写真を加工しています。お知らせはサンプルです。</p>
+    </div>
+    <ul class="rack">
+      <li class="t-a"><a href="#plan-a"><span class="phone" data-l="A"><img src="thumbs/a-sp.jpg" alt="" width="390" height="780" onerror="this.remove()"></span><span class="cap"><b>A</b>紙と明朝</span></a></li>
+      <li class="t-b"><a href="#plan-b"><span class="phone" data-l="B"><img src="thumbs/b-sp.jpg" alt="" width="390" height="780" onerror="this.remove()"></span><span class="cap"><b>B</b>潮</span></a></li>
+      <li class="t-c"><a href="#plan-c"><span class="phone" data-l="C"><img src="thumbs/c-sp.jpg" alt="" width="390" height="780" onerror="this.remove()"></span><span class="cap"><b>C</b>案内</span></a></li>
+      <li class="t-d"><a href="#plan-d"><span class="phone" data-l="D"><img src="thumbs/d-sp.jpg" alt="" width="390" height="780" onerror="this.remove()"></span><span class="cap"><b>D</b>歩いて見るVR</span></a></li>
+      <li class="t-e"><a href="#plan-e"><span class="phone" data-l="E"><img src="thumbs/e-sp.jpg" alt="" width="390" height="780" onerror="this.remove()"></span><span class="cap"><b>E</b>3Dの演出</span></a></li>
+    </ul>
   </header>
 
   <main>
-    <article class="plan">
+    <span class="anchor" id="plan-a"></span>
+    <article class="plan t-a">
       <a class="shots" href="a/" tabindex="-1" aria-hidden="true">
-        <img class="pc" src="thumbs/a-pc.jpg" alt="" width="1440" height="900" loading="lazy">
-        <img class="sp" src="thumbs/a-sp.jpg" alt="" width="390" height="780" loading="lazy">
+        <span class="pc" data-l="A"><img src="thumbs/a-pc.jpg" alt="" width="1440" height="900" loading="lazy" onerror="this.remove()"></span>
+        <span class="sp phone" data-l="A"><img src="thumbs/a-sp.jpg" alt="" width="390" height="780" loading="lazy" onerror="this.remove()"></span>
       </a>
       <div class="about">
-        <p class="type">A　静的タイプ</p>
+        <p class="type"><b>A</b>読みものタイプ</p>
         <h2>紙と明朝</h2>
-        <p>生成りの紙の色に、明朝体の見出しと細い罫線。動きをおさえ、文章と写真を落ち着いて読ませる案です。</p>
+        <p>白い紙の色に、明朝体の見出しと細い罫線。文章と写真を落ち着いて読ませる案です。</p>
         <dl>
           <dt>向いている場面</dt><dd>港町の落ち着いた雰囲気を伝えたいとき</dd>
-          <dt>動き</dt><dd>ほとんどなし。表示が軽く、古い端末でも同じように見えます</dd>
+          <dt>動き</dt><dd>スクロールにあわせて写真と見出しが動き、ページの移動では写真がそのままつながります。動きを減らす設定の端末では、止まった状態で表示します</dd>
           <dt>更新</dt><dd>いちばん手間がかかりません</dd>
         </dl>
         <a class="go" href="a/">A案を見る</a>
       </div>
     </article>
 
-    <article class="plan">
+    <span class="anchor" id="plan-b"></span>
+    <article class="plan t-b">
       <a class="shots" href="b/" tabindex="-1" aria-hidden="true">
-        <img class="pc" src="thumbs/b-pc.jpg" alt="" width="1440" height="900" loading="lazy">
-        <img class="sp" src="thumbs/b-sp.jpg" alt="" width="390" height="780" loading="lazy">
+        <span class="pc" data-l="B"><img src="thumbs/b-pc.jpg" alt="" width="1440" height="900" loading="lazy" onerror="this.remove()"></span>
+        <span class="sp phone" data-l="B"><img src="thumbs/b-sp.jpg" alt="" width="390" height="780" loading="lazy" onerror="this.remove()"></span>
       </a>
       <div class="about">
-        <p class="type">B　インタラクションタイプ</p>
+        <p class="type"><b>B</b>インタラクションタイプ</p>
         <h2>潮</h2>
-        <p>夜の海の色に、大きな写真と大きな文字。スクロールにあわせて建物ごとの場面が切りかわり、ページの移動もなめらかにつながる案です。</p>
+        <p>夜の海の色に、大きな写真と大きな文字。港の写真に灯りがともり、水面のようにゆれながら場面が切りかわる案です。</p>
         <dl>
           <dt>向いている場面</dt><dd>はじめて来る人に、行ってみたいと思わせたいとき</dd>
-          <dt>動き</dt><dd>多め。動きを減らす設定の端末では止まった状態で表示します</dd>
+          <dt>動き</dt><dd>スクロールや操作にあわせて動きます。動きを減らす設定の端末では、止まった状態で表示します</dd>
           <dt>更新</dt><dd>写真の質が仕上がりを左右します。撮影とあわせて進める案です</dd>
         </dl>
         <a class="go" href="b/">B案を見る</a>
       </div>
     </article>
 
-    <article class="plan">
+    <span class="anchor" id="plan-c"></span>
+    <article class="plan t-c">
       <a class="shots" href="c/" tabindex="-1" aria-hidden="true">
-        <img class="pc" src="thumbs/c-pc.jpg" alt="" width="1440" height="900" loading="lazy">
-        <img class="sp" src="thumbs/c-sp.jpg" alt="" width="390" height="780" loading="lazy">
+        <span class="pc" data-l="C"><img src="thumbs/c-pc.jpg" alt="" width="1440" height="900" loading="lazy" onerror="this.remove()"></span>
+        <span class="sp phone" data-l="C"><img src="thumbs/c-sp.jpg" alt="" width="390" height="780" loading="lazy" onerror="this.remove()"></span>
       </a>
       <div class="about">
-        <p class="type">C　案内アプリタイプ</p>
+        <p class="type"><b>C</b>案内アプリタイプ</p>
         <h2>案内</h2>
         <p>いま開いている店、今日の営業時間、何階にあるか。港に着いた人がスマートフォンですぐに調べられる、駅の案内板のような案です。</p>
         <dl>
           <dt>向いている場面</dt><dd>来館中の人の使いやすさを第一にしたいとき</dd>
-          <dt>動き</dt><dd>操作に必要なものだけ。検索、絞り込み、平面図</dd>
+          <dt>動き</dt><dd>トップを開くと、営業中の店に順に灯りがともります。検索、絞り込み、フロア図などは操作にあわせて動きます。動きを減らす設定の端末では、止まった状態で表示します</dd>
           <dt>更新</dt><dd>営業状況を毎日更新する運用と相性がよい案です</dd>
         </dl>
         <a class="go" href="c/">C案を見る</a>
       </div>
     </article>
 
+    <span class="anchor" id="plan-d"></span>
+    <article class="plan t-d">
+      <a class="shots" href="d/" tabindex="-1" aria-hidden="true">
+        <span class="pc" data-l="D"><img src="thumbs/d-pc.jpg" alt="" width="1440" height="900" loading="lazy" onerror="this.remove()"></span>
+        <span class="sp phone" data-l="D"><img src="thumbs/d-sp.jpg" alt="" width="390" height="780" loading="lazy" onerror="this.remove()"></span>
+      </a>
+      <div class="about">
+        <p class="type"><b>D</b>VRタイプ</p>
+        <h2>歩いて見るVR</h2>
+        <p>店ごとの大漁旗がはためく港を、立体で見せる案です。建物は現地の映像をもとにした模型で、「市場のなかを歩く」を押すと、中庭に入って店の前まで歩けます。対応するVR機器では、そのままVRで見られます。</p>
+        <dl>
+          <dt>向いている場面</dt><dd>にぎやかさと楽しさを前に出したいとき</dd>
+          <dt>動き</dt><dd>立体の場面を指やマウスで見まわせます。立体を表示できない端末では、絵と略図で表示します</dd>
+          <dt>更新</dt><dd>建物の寸法は目安で、旗の絵と港の景色は演出です。店が増えるときは、その店の旗の絵と、3Dで立つ店先と看板の位置を足します</dd>
+        </dl>
+        <a class="go" href="d/">D案を見る</a>
+      </div>
+    </article>
+
+    <span class="anchor" id="plan-e"></span>
+    <article class="plan t-e">
+      <a class="shots" href="e/" tabindex="-1" aria-hidden="true">
+        <span class="pc" data-l="E"><img src="thumbs/e-pc.jpg" alt="" width="1440" height="900" loading="lazy" onerror="this.remove()"></span>
+        <span class="sp phone" data-l="E"><img src="thumbs/e-sp.jpg" alt="" width="390" height="780" loading="lazy" onerror="this.remove()"></span>
+      </a>
+      <div class="about">
+        <p class="type"><b>E</b>3D演出タイプ</p>
+        <h2>3Dの演出</h2>
+        <p>版画のような色の港を、スクロールにあわせてカメラが進む案です。朝の西館の正面から、中庭、木の階段、2階のデッキ、本館のアーチへと進み、店ごとの入口をまわって、夜で終わります。</p>
+        <dl>
+          <dt>向いている場面</dt><dd>ひと目で印象に残るページにしたいとき</dd>
+          <dt>動き</dt><dd>ページ全体がひとつの立体の場面としてつながります。立体を表示できない端末では、写真と文章で表示します</dd>
+          <dt>更新</dt><dd>建物の形と色は現地の映像をもとにした目安です。海や富士山、水門との位置関係、まわりの建物、船、夜の灯り、のれんは演出です</dd>
+        </dl>
+        <a class="go" href="e/">E案を見る</a>
+      </div>
+    </article>
+
+    <div class="more">
     <section class="demos">
       <h2>あわせて見られるデモ</h2>
       <ul>
         <li><a href="demo/tour/"><strong>3D 館内ツアー</strong><span>立体の建物を指で回し、店舗をタップして営業状況を見る</span></a></li>
-        <li><a href="demo/tour/#walk"><strong>館内を歩く</strong><span>通路に立って見まわし、床の印をタップして進む</span></a></li>
-        <li><a href="demo/admin/"><strong>テナント管理アプリ</strong><span>臨時休業と待ち組数を変えると、3つの案すべてに反映される</span></a></li>
+        <li><a href="demo/tour/#walk"><strong>館内を歩く</strong><span>中庭や通路に立って見まわし、床の印をタップして進む</span></a></li>
+        <li><a href="demo/admin/"><strong>テナント管理アプリ</strong><span>臨時休業と待ち組数を変えると、5つの案すべてに反映される</span></a></li>
       </ul>
-      <p class="small">区画の位置と大きさは、いただいた配置図(別紙2)をもとにしたおおよそのものです。外観と内装は、現地の写真をいただいてから実際にあわせます。</p>
+      <p class="small">建物の形と色は現地の映像を、区画の位置と大きさはいただいた配置図(別紙2)をもとにした目安です。店名の板は案内用で、撮影されていない面は無地にし、店内は描いていません。</p>
     </section>
 
     <section class="demos">
@@ -91,13 +143,21 @@
         <li><a href="ko/" lang="ko" hreflang="ko"><strong>한국어</strong><span lang="ja">韓国語</span></a></li>
         <li><a href="zh/" lang="zh-Hans" hreflang="zh-Hans"><strong>中文</strong><span lang="ja">中国語(簡体字)</span></a></li>
       </ul>
-      <p class="small">店舗、アクセス、設備、連絡先をまとめた1ページの案内です。3つの案に共通です。訳文は下書きで、公開前に各言語を母語とする方の確認が必要です。</p>
+      <p class="small">店舗、アクセス、設備、連絡先をまとめた1ページの案内です。5つの案に共通です。訳文は下書きで、公開前に各言語を母語とする方の確認が必要です。</p>
     </section>
+    </div>
   </main>
 
   <footer class="foot">
-    <p>各案のページ構成は共通です：トップ／ショップ／店舗の詳細／フロアガイド／お知らせ／アクセス／施設案内／出店のご案内／お問い合わせ</p>
+    <p>A・B・C・D・E案のページ構成は共通です：トップ／ショップ／店舗の詳細／フロアガイド／お知らせ／アクセス／施設案内／出店のご案内／お問い合わせ</p>
     <p><a href="credits.html">写真について</a></p>
   </footer>
+  <script>
+    const head = document.querySelector('.head'), rack = document.querySelector('.rack');
+    const tone = (li) => { head.dataset.tone = li ? li.className.slice(2) : ''; };
+    const io = new IntersectionObserver((list) => { for (const e of list) if (e.isIntersecting && rack.scrollWidth > rack.clientWidth) tone(e.target); }, { root: rack, rootMargin: '0px -49% 0px -49%' });
+    for (const li of rack.children) io.observe(li);
+    document.addEventListener('focusin', (e) => { const p = e.target.closest('.plan'); if (p && matchMedia('(min-width: 960px) and (min-height: 700px)').matches && e.target.matches(':focus-visible')) p.previousElementSibling.scrollIntoView({ behavior: 'instant' }); });
+  </script>
 </body>
 </html>

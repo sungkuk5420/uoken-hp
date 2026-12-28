@@ -18,4 +18,5 @@ $('#copy').addEventListener('click', async () => {
   $('#copy-msg').textContent = await copyText(text) ? `コピーしました: ${text}` : 'コピーできませんでした。お手数ですが、文字を長押ししてコピーしてください。';
 });
 
-$('#by').innerHTML = facility.access.map((a) => `<div><dt>${esc(a.by)}</dt><dd><b>${keepHtml(a.text)}</b>${a.note ? `<small>${esc(a.note)}</small>` : ''}</dd></div>`).join('');
+const minOf = (t) => Number(t.match(/約(\d+)分/)?.[1] ?? 0);
+$('#by').innerHTML = facility.access.map((a) => { const n = minOf(a.text); return `<div><dt>${esc(a.by)}</dt><dd>${n ? `<p class="by-min" aria-hidden="true">約<b class="num">${n}</b>分</p>` : ''}<b>${keepHtml(a.text)}</b>${a.note ? `<small>${esc(a.note)}</small>` : ''}</dd></div>`; }).join('');

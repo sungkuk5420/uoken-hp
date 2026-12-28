@@ -16,7 +16,7 @@ export const facility = {
   lead: '海鮮丼も、甘いものも。沼津港の潮さい市場へ、ようこそ。',
   about: [
     '潮さい市場は、沼津港(沼津市千本港町)にある商業施設です。西館と本館の2つの建物に、海鮮丼、食堂、プリンとジェラート、壺焼き芋の店などが集まっています。',
-    '港を歩く途中に、食べて、ひと休みして。お目当ての店の場所と営業時間を、このホームページで確かめてからお越しください。',
+    '2階へは階段をご利用ください。エレベーターはありません。',
   ],
   wings: [
     { id: 'west', name: '西館', text: '中庭をかこむ2階建て。1階に海鮮丼、食堂、プリンとジェラートの店があります。' },
@@ -143,7 +143,7 @@ export const plan = {
     { wing: 'west', floor: 1, kind: 'shop', shop: 'zin', label: '102号', rect: [16.9, 4.6, 7.7, 11.8] },
     { wing: 'west', floor: 1, kind: 'court', label: '中庭', rect: [4, 7.7, 12.9, 6.7] },
     { wing: 'west', floor: 1, kind: 'stairs', label: '階段', up: 'east', rect: [6.9, 14.4, 3.85, 2.1] },
-    { wing: 'west', floor: 1, kind: 'shop', shop: 'crepe', label: null, rect: [11.1, 14.4, 3.5, 2.1] }, // 계단의 위쪽 절반 아래에 있다
+    { wing: 'west', floor: 1, kind: 'shop', shop: 'crepe', label: null, rect: [11.1, 14.4, 3.5, 2.1] },
     { wing: 'west', floor: 1, kind: 'shop', shop: 'umigohan', label: '屋台村', rect: [4.6, 16.5, 20, 5.5] },
     { wing: 'west', floor: 2, kind: 'vacant', label: '201号', rect: [4, 0, 20.6, 7.7] },
     { wing: 'west', floor: 2, kind: 'vacant', label: '201号', part: true, rect: [16.9, 7.7, 7.7, 2.9] },
@@ -155,9 +155,9 @@ export const plan = {
     { wing: 'main', floor: 1, kind: 'staff', label: '魚健(卸売)', rect: [0, 0, 6.1, 12.2] },
     { wing: 'main', floor: 1, kind: 'shop', shop: 'fuwafuwa', label: null, rect: [6.1, 0, 12.2, 12.2] },
     { wing: 'main', floor: 1, kind: 'shop', shop: 'gotetsu', label: null, rect: [0, 16.1, 12, 2.4] },
-    { wing: 'main', floor: 1, kind: 'shop', shop: 'gotetsu', label: null, part: true, rect: [0, 18.5, 8, 1.3] }, // 배치도의 붉은 테두리 중 남동쪽 모서리는 계단 자리다
+    { wing: 'main', floor: 1, kind: 'shop', shop: 'gotetsu', label: null, part: true, rect: [0, 18.5, 8, 1.3] },
     { wing: 'main', floor: 1, kind: 'shop', shop: 'tsuboimo', label: null, rect: [12.4, 16, 5.9, 2.3] },
-    { wing: 'main', floor: 1, kind: 'stairs', label: '階段', up: 'west', rect: [8, 18.5, 4, 1.3] }, // 실제는 남쪽 난간이 둥글게 벌어진다
+    { wing: 'main', floor: 1, kind: 'stairs', label: '階段', up: 'west', rect: [8, 18.5, 4, 1.3] },
     { wing: 'main', floor: 1, kind: 'stairs', label: '階段', up: 'turn', rect: [-2.75, 6.2, 2.5, 5.7] },
     { wing: 'main', floor: 2, kind: 'shop', shop: 'fuwafuwa', label: null, rect: [0, 0, 12.7, 12.2] },
     { wing: 'main', floor: 2, kind: 'shop', shop: 'fuwafuwa', label: null, part: true, rect: [0, 12.2, 6.3, 6.1] },

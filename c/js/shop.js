@@ -1,7 +1,6 @@
 import { facility, shops } from '../../data.js';
 import { esc, live, yen, closedText, hoursText, placeText, wingName, param, findShop } from '../../shared.js';
-import { onDemoChange } from '../../demo-state.js';
-import { $, chrome, now, statusHtml, tone, shopRow, favs, toggleFav, copyText, placeBadge, floorsOf, pic, byFloor, nameHtml, icon } from './ui.js';
+import { $, chrome, dayBar, DAY, hm, now, statusHtml, tone, shopRow, favs, toggleFav, copyText, placeBadge, floorsOf, pic, byFloor, nameHtml, icon, onLive } from './ui.js';
 
 chrome();
 
@@ -30,14 +29,15 @@ if (!s) {
     s.tags.length ? `<section class="sec" aria-labelledby="t-h"><div class="sec-hd"><h2 id="t-h">こだわり</h2></div><p class="tags" style="margin-top:12px">${s.tags.map((t) => `<a class="tag" href="shops.html?tag=${encodeURIComponent(t)}">${esc(t)}</a>`).join('')}</p></section>` : '',
   ].join('');
 
-  root.innerHTML = `<a class="back" href="shops.html">ショップ一覧</a>
-  <article class="shop">
+  root.innerHTML = `<article class="shop">
+    <div class="shop-top">
     <figure class="shop-photo">${pic(s, 'shop-pic', { w: 1200, h: 750, lazy: false, alt: `${s.name}の写真(イメージ)` })}<figcaption>写真はイメージです(実際の店舗・商品の写真ではありません)</figcaption></figure>
-    <div class="shop-side">
+    ${s.tel ? `<a class="shop-tel" href="tel:${esc(s.tel.replaceAll('-', ''))}">電話<b class="num">${esc(s.tel)}</b></a>` : ''}
     <div class="shop-head">
+      <a class="back" href="shops.html">ショップ一覧</a>
       <h1>${nameHtml(s.name)}</h1>
       ${s.sub ? `<p class="shop-sub">${esc(s.sub)}</p>` : ''}
-      <p class="shop-meta">${placeBadge(s, '')}<span>${esc(s.category)}</span></p>
+      <p class="shop-meta">${placeBadge(s)}<span>${esc(s.category)}</span></p>
       <div class="shop-status" id="status"></div>
       <div class="shop-actions">
         <a class="btn btn-p" href="floor.html?f=${encodeURIComponent(floorsOf(s)[0])}&amp;shop=${encodeURIComponent(s.id)}">${icon('floor')}フロア図で見る</a>
@@ -46,12 +46,13 @@ if (!s) {
       </div>
       <p class="msg" id="msg" role="status"></p>
     </div>
+    </div>
+    <div class="shop-body">
     <div class="shop-hours">
       <section class="sec" aria-labelledby="h-h">
         <div class="sec-hd"><h2 id="h-h">店舗情報</h2></div>
         <dl class="dl-rows">${info.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>
       </section>
-    </div>
     </div>
     <section class="shop-intro sec" aria-labelledby="intro-h">
       <h2 class="sr" id="intro-h">お店の紹介</h2>
@@ -65,6 +66,7 @@ if (!s) {
       </tbody></table>
     </section>` : ''}
     ${more ? `<div class="shop-more">${more}</div>` : ''}
+    </div>
   </article>
   <section class="sec slist-box" aria-labelledby="same-h" id="same-sec">
     <div class="sec-hd"><h2 id="same-h">${esc(wingName(s.wing))}のほかの店舗</h2><a class="more" href="floor.html?f=${encodeURIComponent(floorsOf(s)[0])}">フロアガイド</a></div>
@@ -81,7 +83,7 @@ if (!s) {
       : label === '本日臨時休業' ? `通常の営業時間 ${esc(hoursText(s))}`
         : status === 'closed' ? `定休日 ${esc(closedText(s))}`
           : `営業時間 ${esc(hoursText(s))}${s.lastOrder ? `(L.O. ${esc(s.lastOrder)})` : ''}`;
-    box.innerHTML = `${statusHtml(s, d)}<small>${sub}</small>`;
+    box.innerHTML = `${statusHtml(s, d)}${s.paused ? '' : `${dayBar(s, d)}<div class="day-ends" aria-hidden="true"><span>${hm(DAY[0])}</span><span>${hm(DAY[1])}</span></div>`}<div class="shop-line"><small>${sub}</small>${s.tel ? `<a href="tel:${esc(s.tel.replaceAll('-', ''))}">電話 <span class="num">${esc(s.tel)}</span></a>` : ''}</div>`;
 
     const same = byFloor(shops.filter((x) => x.wing === s.wing && x.id !== s.id));
     $('#same-sec').hidden = !same.length;
@@ -113,5 +115,5 @@ if (!s) {
 
   renderFav();
   renderLive();
-  onDemoChange(() => { renderLive(); renderFav(); });
+  onLive(() => { renderLive(); renderFav(); });
 }

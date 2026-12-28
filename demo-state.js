@@ -1,6 +1,6 @@
 const KEY = 'uoken-demo';
 
-const today = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); // 일본 시간의 오늘
+const today = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 const isMap = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 export function cleanDemo(raw, day = today()) {
   if (!isMap(raw) || (raw.day && raw.day !== day)) return { closed: {}, wait: {} };

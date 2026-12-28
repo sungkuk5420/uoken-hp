@@ -2,10 +2,12 @@ import { facility, shops, tenant } from '../data.js';
 import { esc, photo, wingName } from '../shared.js';
 import { mountChrome, reveal, floorLabel, placeShort, planHtml, siteRatio, telHref } from './site.js';
 import { mountModel, canName, ON_BG2 } from './model.js';
+import { mountNight } from './night.js';
 
 mountChrome();
 const $ = (id) => document.getElementById(id);
 $('t-img').src = photo('sea');
+mountNight($('t-img').parentElement, 'cape');
 $('t-lead').textContent = tenant.lead;
 $('t-pending').textContent = tenant.pending;
 $('points').innerHTML = tenant.points.map((p, i) => `
@@ -28,7 +30,7 @@ $('spaces').innerHTML = `
 let model = null, picked = null;
 const rows = [...$('spaces').querySelectorAll('[data-unit]')];
 const paint = (id) => {
-  const on = rows.some((r) => r.dataset.unit === id) ? id : picked; // 모형에서 점포를 가리킬 때는 고른 줄을 그대로 둔다
+  const on = rows.some((r) => r.dataset.unit === id) ? id : picked;
   rows.forEach((r) => {
     r.classList.toggle('hot', r.dataset.unit === on);
     r.querySelector('button').setAttribute('aria-pressed', r.dataset.unit === picked);
@@ -48,8 +50,8 @@ const wide = matchMedia('(min-width: 1280px)');
 const mount = () => mountModel($('model'), $('sp-map'), {
   vacantOnly: true,
   theme: { ...ON_BG2, quiet: ['#30424e', '#b2c1cb'] },
-  labels: () => (wide.matches ? 'name' : 'number'), // 좁으면 빈 구획의 이름만 남긴다
-  numberOf: () => '', // 입점 점포의 번호는 이 페이지에서 쓰지 않는다
+  labels: () => (wide.matches ? 'name' : 'number'),
+  numberOf: () => '',
   onReady: (m) => { model = m; m?.select(picked); rows.forEach((r) => { r.querySelector('button').disabled = !m; }); },
   onHover: (u) => paint(u?.id),
   onPick: (u) => { if (!u.shop) pick(u.id); else if (canName($('model'))) location.href = `shop.html?id=${encodeURIComponent(u.id)}`; },
